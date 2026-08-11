@@ -1,0 +1,1 @@
+const io = require("socket.io-client"); const socket = io("http://localhost:3000"); socket.on("connect", () => { socket.on("syncState", (state) => { console.log(JSON.stringify(state.find(u => u.name === "1. Tank Danran"))); process.exit(0); }); });

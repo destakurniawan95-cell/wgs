@@ -1,0 +1,144 @@
+:root {
+  /* WGS Command Center Theme */
+  --bg-dark: #0a0e0a;
+  --bg-panel: #111811;
+  --bg-panel-light: #1a241a;
+  
+  --primary-green: #39ff14; /* Neon green */
+  --military-green: #4b5320;
+  --military-green-light: #6b7340;
+  
+  --primary-blue: #00e5ff; /* Cyan/Blue */
+  --blue-force: #0070ff;
+  --red-force: #ff3333;
+  
+  --text-main: #e0e0e0;
+  --text-muted: #8a9c8a;
+  
+  --border-color: #2a3a2a;
+  --border-focus: var(--primary-green);
+  
+  --font-family: 'Inter', 'Roboto', 'Segoe UI', sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--font-family);
+  overflow-y: auto; /* Allow vertical scrolling */
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--military-green);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--military-green-light);
+}
+
+/* Base Panel Styles */
+.panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 1rem;
+}
+
+.glow-text {
+  text-shadow: 0 0 5px rgba(57, 255, 20, 0.5);
+}
+
+/* Inputs & Buttons */
+input, select, textarea {
+  background-color: var(--bg-panel-light);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 0.5rem;
+  border-radius: 4px;
+  outline: none;
+  font-family: var(--font-family);
+  transition: border-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--border-focus);
+}
+
+button {
+  background-color: var(--military-green);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-family);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+button:hover {
+  background-color: var(--military-green-light);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+.explosion {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,200,0,1) 30%, rgba(255,50,0,1) 60%, rgba(0,0,0,0) 100%);
+  border-radius: 50%;
+  animation: explode 1s ease-out forwards;
+  z-index: 100;
+  pointer-events: none;
+}
+
+@keyframes explode {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+
+.fire-effect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  background: radial-gradient(circle, rgba(255,150,0,1) 0%, rgba(255,0,0,1) 50%, rgba(0,0,0,0) 100%);
+  border-radius: 50%;
+  animation: burn 0.5s infinite alternate;
+  z-index: 90;
+  pointer-events: none;
+}
+
+@keyframes burn {
+  0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+}
+

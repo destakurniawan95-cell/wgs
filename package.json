@@ -1,0 +1,10 @@
+{
+  "name": "wgs-seskoad-nextgen",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r run dev",
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test"
+  }
+}

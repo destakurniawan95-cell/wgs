@@ -1,0 +1,1323 @@
+{
+  "destha": {
+    "regu inf": {
+      "units": {
+        "unit-1786342900501": {
+          "id": "unit-1786342900501",
+          "name": "regu 1",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.914649793956727,
+          "lng": 107.6638460220372,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.89952391211888,
+              "lng": 107.65047911209587
+            },
+            {
+              "lat": -6.8987111146142865,
+              "lng": 107.64538155284009
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "destha",
+          "currentWaypointIndex": 0,
+          "originLat": -6.902044592203936,
+          "originLng": 107.6551978445724,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.9001242958829465,
+                  "lng": 107.6438012297545
+                },
+                {
+                  "lat": -6.9007330030049445,
+                  "lng": 107.64196119973644
+                },
+                {
+                  "lat": -6.899728034584882,
+                  "lng": 107.63844570149587
+                }
+              ],
+              "departureTime": 1786342800000,
+              "originLat": -6.8987111146142865,
+              "originLng": 107.64538155284009
+            }
+          ],
+          "departureTime": 1786342616157
+        },
+        "unit-1786342912790": {
+          "id": "unit-1786342912790",
+          "name": "regu 2",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.912992904317477,
+          "lng": 107.66373481432953,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.900834735846033,
+              "lng": 107.65663829778129
+            },
+            {
+              "lat": -6.899537416781797,
+              "lng": 107.65518265188251
+            },
+            {
+              "lat": -6.898147751177731,
+              "lng": 107.64754973834175
+            },
+            {
+              "lat": -6.897549939725224,
+              "lng": 107.64536315855645
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "destha",
+          "currentWaypointIndex": 0,
+          "originLat": -6.902162249539273,
+          "originLng": 107.657483670602,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.897975947919292,
+                  "lng": 107.64419500521097
+                },
+                {
+                  "lat": -6.898013015127731,
+                  "lng": 107.64266645194408
+                },
+                {
+                  "lat": -6.898046026051347,
+                  "lng": 107.64073336784253
+                },
+                {
+                  "lat": -6.89822742757363,
+                  "lng": 107.63833607417502
+                }
+              ],
+              "departureTime": 1786342686157,
+              "originLat": -6.897549939725224,
+              "originLng": 107.64536315855645
+            }
+          ],
+          "departureTime": 1786342616157
+        },
+        "unit-1786342925981": {
+          "id": "unit-1786342925981",
+          "name": "regu 3",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.911060767106548,
+          "lng": 107.6636252869078,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.900802057846121,
+              "lng": 107.6594974728153
+            },
+            {
+              "lat": -6.898810407322202,
+              "lng": 107.65759314947337
+            },
+            {
+              "lat": -6.897782582225744,
+              "lng": 107.65414831728191
+            },
+            {
+              "lat": -6.897350369273738,
+              "lng": 107.65012330026292
+            },
+            {
+              "lat": -6.897017417845362,
+              "lng": 107.64750291031334
+            },
+            {
+              "lat": -6.896583955674458,
+              "lng": 107.64544863481075
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "destha",
+          "currentWaypointIndex": 0,
+          "originLat": -6.90230204722549,
+          "originLng": 107.65996774429647,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.896584417780531,
+                  "lng": 107.64418115339924
+                },
+                {
+                  "lat": -6.896351072786459,
+                  "lng": 107.64272629664964
+                },
+                {
+                  "lat": -6.896868676216769,
+                  "lng": 107.63810222078325
+                }
+              ],
+              "departureTime": 1786343100000,
+              "originLat": -6.896583955674458,
+              "originLng": 107.64544863481075
+            }
+          ],
+          "departureTime": 1786342616157
+        }
+      },
+      "updatedAt": "2026-08-10T06:26:02.152Z"
+    },
+    "gerak ton": {
+      "units": {
+        "red-hq": {
+          "id": "red-hq",
+          "name": "Yonif Merah (Pertahanan)",
+          "force": "RED",
+          "echelon": "BATTALION",
+          "type": "INFANTRY",
+          "lat": -6.9025,
+          "lng": 107.6187,
+          "status": "IDLE",
+          "waypoints": [],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE"
+        },
+        "blue-1": {
+          "id": "blue-1",
+          "name": "Yonif Biru 1 (Penyerang)",
+          "force": "BLUE",
+          "echelon": "BATTALION",
+          "type": "INFANTRY",
+          "lat": -6.89,
+          "lng": 107.6,
+          "status": "IDLE",
+          "waypoints": [],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE"
+        },
+        "blue-2": {
+          "id": "blue-2",
+          "name": "Yonkav Biru 1 (Bantuan)",
+          "force": "BLUE",
+          "echelon": "BATTALION",
+          "type": "CAVALRY",
+          "lat": -6.915,
+          "lng": 107.605,
+          "status": "IDLE",
+          "waypoints": [],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "CANNON"
+        },
+        "unit_pleton_1786408474428": {
+          "id": "unit_pleton_1786408474428",
+          "name": "Pleton 1",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "CAVALRY",
+          "strength": "30 Orang",
+          "weapon": "RIFLE",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Rute Pleton 1",
+          "hideAtStart": false,
+          "hideAtEnd": true,
+          "routeQueue": [],
+          "departureTime": 1786408474427,
+          "arrivalTime": 1786412074427,
+          "calculatedSpeed": 7.801748775152238e-9
+        },
+        "unit_regu1_1786408474428": {
+          "id": "unit_regu1_1786408474428",
+          "name": "Regu 1 (Eks Pleton 1)",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "CAVALRY",
+          "strength": "10 Orang",
+          "weapon": "RIFLE",
+          "lat": -6.9218,
+          "lng": 107.6062,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9388,
+              "lng": 107.6022
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9218,
+          "originLng": 107.6062,
+          "routeName": "Rute Regu 1",
+          "hideAtStart": true,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786412074427,
+          "arrivalTime": 1786415674427,
+          "calculatedSpeed": 4.851180332381549e-9
+        },
+        "unit_regu2_1786408474428": {
+          "id": "unit_regu2_1786408474428",
+          "name": "Regu 2 (Eks Pleton 1)",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "CAVALRY",
+          "strength": "10 Orang",
+          "weapon": "RIFLE",
+          "lat": -6.9218,
+          "lng": 107.6062,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.8727,
+              "lng": 107.5459
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9218,
+          "originLng": 107.6062,
+          "routeName": "Rute Regu 2",
+          "hideAtStart": true,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786412074427,
+          "arrivalTime": 1786415674427,
+          "calculatedSpeed": 2.1600504395116323e-8
+        },
+        "unit_regu3_1786408474428": {
+          "id": "unit_regu3_1786408474428",
+          "name": "Regu 3 (Eks Pleton 1)",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "CAVALRY",
+          "strength": "10 Orang",
+          "weapon": "RIFLE",
+          "lat": -6.9218,
+          "lng": 107.6062,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9025,
+              "lng": 107.6187
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9218,
+          "originLng": 107.6062,
+          "routeName": "Rute Regu 3",
+          "hideAtStart": true,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786412074427,
+          "arrivalTime": 1786415674427,
+          "calculatedSpeed": 6.387318647615701e-9
+        }
+      },
+      "updatedAt": "2026-08-11T00:34:34.970Z"
+    },
+    "Serangan Kavaleri": {
+      "units": {
+        "unit_musuh_1_1786419701584": {
+          "id": "unit_musuh_1_1786419701584",
+          "name": "Pleton 1 Infanteri Musuh",
+          "force": "RED",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "30 Personil",
+          "weapon": "RIFLE",
+          "lat": -6.8837,
+          "lng": 107.5312,
+          "owner": "GUEST",
+          "waypoints": [],
+          "status": "IDLE",
+          "hp": 100,
+          "maxHp": 100
+        },
+        "unit_musuh_2_1786419701584": {
+          "id": "unit_musuh_2_1786419701584",
+          "name": "Pleton 2 Infanteri Musuh",
+          "force": "RED",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "30 Personil",
+          "weapon": "RIFLE",
+          "lat": -6.8842,
+          "lng": 107.5317,
+          "owner": "GUEST",
+          "waypoints": [],
+          "status": "IDLE",
+          "hp": 100,
+          "maxHp": 100
+        },
+        "unit_musuh_3_1786419701584": {
+          "id": "unit_musuh_3_1786419701584",
+          "name": "Pleton 3 Infanteri Musuh",
+          "force": "RED",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "30 Personil",
+          "weapon": "RIFLE",
+          "lat": -6.8832,
+          "lng": 107.5307,
+          "owner": "GUEST",
+          "waypoints": [],
+          "status": "IDLE",
+          "hp": 100,
+          "maxHp": 100
+        },
+        "unit_musuh_tank_1786419701585": {
+          "id": "unit_musuh_tank_1786419701585",
+          "name": "Tank Musuh Pusdikkav",
+          "force": "RED",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "3 Personil (Kanon 105mm)",
+          "weapon": "CANNON",
+          "lat": -6.8436,
+          "lng": 107.4939,
+          "owner": "GUEST",
+          "waypoints": [],
+          "status": "IDLE",
+          "hp": 500,
+          "maxHp": 500
+        },
+        "unit_danran_1786419701585": {
+          "id": "unit_danran_1786419701585",
+          "name": "1. Tank Danran",
+          "force": "BLUE",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "3 Personil (Kanon 105mm)",
+          "weapon": "CANNON",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Menuju Titik Kumpul (Urutan 1)",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.918,
+                  "lng": 107.58
+                },
+                {
+                  "lat": -6.911,
+                  "lng": 107.568
+                },
+                {
+                  "lat": -6.885,
+                  "lng": 107.54
+                },
+                {
+                  "lat": -6.8837,
+                  "lng": 107.5308
+                }
+              ],
+              "departureTime": 1786426901584,
+              "arrivalTime": 1786434101584,
+              "calculatedSpeed": 1.2203878129169054e-8,
+              "originLat": -6.9218,
+              "originLng": 107.6062,
+              "routeName": "Penyerangan Brigif 15 Cimahi",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            },
+            {
+              "waypoints": [
+                {
+                  "lat": -6.8436,
+                  "lng": 107.4939
+                }
+              ],
+              "departureTime": 1786437701584,
+              "arrivalTime": 1786444901584,
+              "calculatedSpeed": 7.568641649579981e-9,
+              "originLat": -6.8837,
+              "originLng": 107.5308,
+              "routeName": "Serangan Lanjutan ke Pusdikkav",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786419701584,
+          "arrivalTime": 1786423301584,
+          "calculatedSpeed": 7.801748775152238e-9
+        },
+        "unit_danton_1786419701585": {
+          "id": "unit_danton_1786419701585",
+          "name": "2. Tank Danton",
+          "force": "BLUE",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "3 Personil (Kanon 105mm)",
+          "weapon": "CANNON",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Menuju Titik Kumpul (Urutan 2)",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.918,
+                  "lng": 107.58
+                },
+                {
+                  "lat": -6.911,
+                  "lng": 107.568
+                },
+                {
+                  "lat": -6.885,
+                  "lng": 107.54
+                },
+                {
+                  "lat": -6.8837,
+                  "lng": 107.5312
+                }
+              ],
+              "departureTime": 1786426907884,
+              "arrivalTime": 1786434107884,
+              "calculatedSpeed": 1.214889349238545e-8,
+              "originLat": -6.9218,
+              "originLng": 107.6062,
+              "routeName": "Penyerangan Brigif 15 Cimahi",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            },
+            {
+              "waypoints": [
+                {
+                  "lat": -6.8432,
+                  "lng": 107.4943
+                }
+              ],
+              "departureTime": 1786437707884,
+              "arrivalTime": 1786444907884,
+              "calculatedSpeed": 7.609615627612452e-9,
+              "originLat": -6.8837,
+              "originLng": 107.5312,
+              "routeName": "Serangan Lanjutan ke Pusdikkav",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786419707884,
+          "arrivalTime": 1786423307884,
+          "calculatedSpeed": 7.801748775152238e-9
+        },
+        "unit_baton_1786419701585": {
+          "id": "unit_baton_1786419701585",
+          "name": "3. Tank Baton",
+          "force": "BLUE",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "3 Personil (Kanon 105mm)",
+          "weapon": "CANNON",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Menuju Titik Kumpul (Urutan 3)",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.918,
+                  "lng": 107.58
+                },
+                {
+                  "lat": -6.911,
+                  "lng": 107.568
+                },
+                {
+                  "lat": -6.885,
+                  "lng": 107.54
+                },
+                {
+                  "lat": -6.8837,
+                  "lng": 107.5316
+                }
+              ],
+              "departureTime": 1786426914184,
+              "arrivalTime": 1786434114184,
+              "calculatedSpeed": 1.2093962314246348e-8,
+              "originLat": -6.9218,
+              "originLng": 107.6062,
+              "routeName": "Penyerangan Brigif 15 Cimahi",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            },
+            {
+              "waypoints": [
+                {
+                  "lat": -6.8428,
+                  "lng": 107.4947
+                }
+              ],
+              "departureTime": 1786437714184,
+              "arrivalTime": 1786444914184,
+              "calculatedSpeed": 7.650773583093192e-9,
+              "originLat": -6.8837,
+              "originLng": 107.5316,
+              "routeName": "Serangan Lanjutan ke Pusdikkav",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786419714184,
+          "arrivalTime": 1786423314184,
+          "calculatedSpeed": 7.801748775152238e-9
+        },
+        "unit_regu_apc_1786419701585": {
+          "id": "unit_regu_apc_1786419701585",
+          "name": "4. Tank Regu (APC)",
+          "force": "BLUE",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "10 Personil",
+          "weapon": "RIFLE",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Menuju Titik Kumpul (Urutan 4)",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.918,
+                  "lng": 107.58
+                },
+                {
+                  "lat": -6.911,
+                  "lng": 107.568
+                },
+                {
+                  "lat": -6.885,
+                  "lng": 107.54
+                },
+                {
+                  "lat": -6.8841,
+                  "lng": 107.5312
+                }
+              ],
+              "departureTime": 1786426920484,
+              "arrivalTime": 1786434120484,
+              "calculatedSpeed": 1.2142004398479156e-8,
+              "originLat": -6.9218,
+              "originLng": 107.6062,
+              "routeName": "Penyerangan Brigif 15 Cimahi",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            },
+            {
+              "waypoints": [
+                {
+                  "lat": -6.8424000000000005,
+                  "lng": 107.4951
+                }
+              ],
+              "departureTime": 1786437720484,
+              "arrivalTime": 1786444920484,
+              "calculatedSpeed": 7.660449371147045e-9,
+              "originLat": -6.8841,
+              "originLng": 107.5312,
+              "routeName": "Serangan Lanjutan ke Pusdikkav",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786419720484,
+          "arrivalTime": 1786423320484,
+          "calculatedSpeed": 7.801748775152238e-9
+        }
+      },
+      "updatedAt": "2026-08-11T03:41:42.596Z"
+    },
+    "serangan tonkav": {
+      "units": {
+        "unit_musuh_1786371802081": {
+          "id": "unit_musuh_1786371802081",
+          "name": "Pleton Infanteri Musuh",
+          "force": "RED",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "30 Personil",
+          "weapon": "RIFLE",
+          "lat": -6.8852032284031,
+          "lng": 107.53100824416282,
+          "owner": "GUEST",
+          "waypoints": [],
+          "status": "IDLE",
+          "hp": 100,
+          "maxHp": 100
+        },
+        "unit_danran_1786371802082": {
+          "id": "unit_danran_1786371802082",
+          "name": "1. Tank Danran",
+          "force": "BLUE",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "3 Personil (Kanon 105mm)",
+          "weapon": "CANNON",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 100,
+          "maxHp": 100,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Menuju Titik Kumpul (Urutan 1)",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.918,
+                  "lng": 107.58
+                },
+                {
+                  "lat": -6.911,
+                  "lng": 107.568
+                },
+                {
+                  "lat": -6.885,
+                  "lng": 107.54
+                },
+                {
+                  "lat": -6.8837,
+                  "lng": 107.5308
+                }
+              ],
+              "departureTime": 1786379002081,
+              "arrivalTime": 1786386202081,
+              "calculatedSpeed": 1.2203878129169054e-8,
+              "originLat": -6.9218,
+              "originLng": 107.6062,
+              "routeName": "Penyerangan Brigif 15 Cimahi",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786371802081,
+          "arrivalTime": 1786375402081,
+          "calculatedSpeed": 7.801748775152238e-9
+        },
+        "unit_danton_1786371802082": {
+          "id": "unit_danton_1786371802082",
+          "name": "2. Tank Danton",
+          "force": "BLUE",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "3 Personil (Kanon 105mm)",
+          "weapon": "CANNON",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 100,
+          "maxHp": 100,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Menuju Titik Kumpul (Urutan 2)",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.918,
+                  "lng": 107.58
+                },
+                {
+                  "lat": -6.911,
+                  "lng": 107.568
+                },
+                {
+                  "lat": -6.885,
+                  "lng": 107.54
+                },
+                {
+                  "lat": -6.8837,
+                  "lng": 107.5312
+                }
+              ],
+              "departureTime": 1786379008381,
+              "arrivalTime": 1786386208381,
+              "calculatedSpeed": 1.214889349238545e-8,
+              "originLat": -6.9218,
+              "originLng": 107.6062,
+              "routeName": "Penyerangan Brigif 15 Cimahi",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786371808381,
+          "arrivalTime": 1786375408381,
+          "calculatedSpeed": 7.801748775152238e-9
+        },
+        "unit_baton_1786371802082": {
+          "id": "unit_baton_1786371802082",
+          "name": "3. Tank Baton",
+          "force": "BLUE",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "3 Personil (Kanon 105mm)",
+          "weapon": "CANNON",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 100,
+          "maxHp": 100,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Menuju Titik Kumpul (Urutan 3)",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.918,
+                  "lng": 107.58
+                },
+                {
+                  "lat": -6.911,
+                  "lng": 107.568
+                },
+                {
+                  "lat": -6.885,
+                  "lng": 107.54
+                },
+                {
+                  "lat": -6.8837,
+                  "lng": 107.5316
+                }
+              ],
+              "departureTime": 1786379014681,
+              "arrivalTime": 1786386214681,
+              "calculatedSpeed": 1.2093962314246348e-8,
+              "originLat": -6.9218,
+              "originLng": 107.6062,
+              "routeName": "Penyerangan Brigif 15 Cimahi",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786371814681,
+          "arrivalTime": 1786375414681,
+          "calculatedSpeed": 7.801748775152238e-9
+        },
+        "unit_regu_apc_1786371802082": {
+          "id": "unit_regu_apc_1786371802082",
+          "name": "4. Tank Regu (APC)",
+          "force": "BLUE",
+          "echelon": "VEHICLE",
+          "type": "CAVALRY",
+          "strength": "10 Personil",
+          "weapon": "RIFLE",
+          "lat": -6.9290317774252514,
+          "lng": 107.63402422001303,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 100,
+          "maxHp": 100,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Menuju Titik Kumpul (Urutan 4)",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.918,
+                  "lng": 107.58
+                },
+                {
+                  "lat": -6.911,
+                  "lng": 107.568
+                },
+                {
+                  "lat": -6.885,
+                  "lng": 107.54
+                },
+                {
+                  "lat": -6.8841,
+                  "lng": 107.5312
+                }
+              ],
+              "departureTime": 1786379020981,
+              "arrivalTime": 1786386220981,
+              "calculatedSpeed": 1.2142004398479156e-8,
+              "originLat": -6.9218,
+              "originLng": 107.6062,
+              "routeName": "Penyerangan Brigif 15 Cimahi",
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786371820981,
+          "arrivalTime": 1786375420981,
+          "calculatedSpeed": 7.801748775152238e-9
+        }
+      },
+      "updatedAt": "2026-08-10T14:26:25.207Z"
+    }
+  },
+  "destha ": {
+    "war 1": {
+      "units": {
+        "unit-1786343740190": {
+          "id": "unit-1786343740190",
+          "name": "regu 1",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.909973821513546,
+          "lng": 107.61133563629653,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.908917927422024,
+              "lng": 107.60864113585001
+            },
+            {
+              "lat": -6.9067425950585175,
+              "lng": 107.60552915913468
+            },
+            {
+              "lat": -6.900217310308022,
+              "lng": 107.60402825196991
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "destha ",
+          "currentWaypointIndex": 0,
+          "originLat": -6.909973821513546,
+          "originLng": 107.61133563629653,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.898888740939455,
+                  "lng": 107.60188985459479
+                },
+                {
+                  "lat": -6.897859921142853,
+                  "lng": 107.59732008517881
+                },
+                {
+                  "lat": -6.894975790855042,
+                  "lng": 107.59184942604594
+                },
+                {
+                  "lat": -6.892639260313331,
+                  "lng": 107.59115600278062
+                }
+              ],
+              "departureTime": 1786346548157,
+              "originLat": -6.900217310308022,
+              "originLng": 107.60402825196991
+            }
+          ],
+          "departureTime": 1786346548157
+        },
+        "unit-1786343778819": {
+          "id": "unit-1786343778819",
+          "name": "regu 2",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.907006260676653,
+          "lng": 107.61067563343414,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.9038562610268315,
+              "lng": 107.60761010161514
+            },
+            {
+              "lat": -6.899273927313885,
+              "lng": 107.6058210315066
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "destha ",
+          "currentWaypointIndex": 0,
+          "originLat": -6.907006260676653,
+          "originLng": 107.61067563343414,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.898162858211052,
+                  "lng": 107.60433304685688
+                },
+                {
+                  "lat": -6.8957094747280365,
+                  "lng": 107.5995609467139
+                },
+                {
+                  "lat": -6.891253872240057,
+                  "lng": 107.59030080000542
+                }
+              ],
+              "departureTime": 1786346548157,
+              "originLat": -6.899273927313885,
+              "originLng": 107.6058210315066
+            },
+            {
+              "waypoints": [
+                {
+                  "lat": -6.891466907065237,
+                  "lng": 107.59032000156492
+                }
+              ],
+              "departureTime": 1786346548157,
+              "originLat": -6.891253872240057,
+              "originLng": 107.59030080000542
+            }
+          ],
+          "departureTime": 1786346548157
+        },
+        "unit-1786343815634": {
+          "id": "unit-1786343815634",
+          "name": "bulsi 1",
+          "force": "RED",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.893096796034953,
+          "lng": 107.58689594354666,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.892691408675859,
+              "lng": 107.58791573931632
+            },
+            {
+              "lat": -6.892519674710016,
+              "lng": 107.58939846062503
+            },
+            {
+              "lat": -6.8915383365552,
+              "lng": 107.5903375174525
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "destha ",
+          "currentWaypointIndex": 0,
+          "originLat": -6.893096796034953,
+          "originLng": 107.58689594354666,
+          "routeQueue": [],
+          "departureTime": 1786346548157
+        }
+      },
+      "updatedAt": "2026-08-10T06:48:33.326Z"
+    },
+    "gerak ton": {
+      "units": {
+        "red-hq": {
+          "id": "red-hq",
+          "name": "Yonif Merah (Pertahanan)",
+          "force": "RED",
+          "echelon": "BATTALION",
+          "type": "INFANTRY",
+          "lat": -6.9025,
+          "lng": 107.6187,
+          "status": "IDLE",
+          "waypoints": [],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE"
+        },
+        "blue-1": {
+          "id": "blue-1",
+          "name": "Yonif Biru 1 (Penyerang)",
+          "force": "BLUE",
+          "echelon": "BATTALION",
+          "type": "INFANTRY",
+          "lat": -6.89,
+          "lng": 107.6,
+          "status": "IDLE",
+          "waypoints": [],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE"
+        },
+        "blue-2": {
+          "id": "blue-2",
+          "name": "Yonkav Biru 1 (Bantuan)",
+          "force": "BLUE",
+          "echelon": "BATTALION",
+          "type": "CAVALRY",
+          "lat": -6.915,
+          "lng": 107.605,
+          "status": "IDLE",
+          "waypoints": [],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "CANNON"
+        },
+        "unit_pleton_1786408474428": {
+          "id": "unit_pleton_1786408474428",
+          "name": "Pleton 1",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "CAVALRY",
+          "strength": "30 Orang",
+          "weapon": "RIFLE",
+          "lat": -6.9288,
+          "lng": 107.6334,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9218,
+              "lng": 107.6062
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9288,
+          "originLng": 107.6334,
+          "routeName": "Rute Pleton 1",
+          "hideAtStart": false,
+          "hideAtEnd": true,
+          "routeQueue": [],
+          "departureTime": 1786408474427,
+          "arrivalTime": 1786412074427,
+          "calculatedSpeed": 7.801748775152238e-9
+        },
+        "unit_regu1_1786408474428": {
+          "id": "unit_regu1_1786408474428",
+          "name": "Regu 1 (Eks Pleton 1)",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "CAVALRY",
+          "strength": "10 Orang",
+          "weapon": "RIFLE",
+          "lat": -6.9218,
+          "lng": 107.6062,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9388,
+              "lng": 107.6022
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9218,
+          "originLng": 107.6062,
+          "routeName": "Rute Regu 1",
+          "hideAtStart": true,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786412074427,
+          "arrivalTime": 1786415674427,
+          "calculatedSpeed": 4.851180332381549e-9
+        },
+        "unit_regu2_1786408474428": {
+          "id": "unit_regu2_1786408474428",
+          "name": "Regu 2 (Eks Pleton 1)",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "CAVALRY",
+          "strength": "10 Orang",
+          "weapon": "RIFLE",
+          "lat": -6.9218,
+          "lng": 107.6062,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.8727,
+              "lng": 107.5459
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9218,
+          "originLng": 107.6062,
+          "routeName": "Rute Regu 2",
+          "hideAtStart": true,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786412074427,
+          "arrivalTime": 1786415674427,
+          "calculatedSpeed": 2.1600504395116323e-8
+        },
+        "unit_regu3_1786408474428": {
+          "id": "unit_regu3_1786408474428",
+          "name": "Regu 3 (Eks Pleton 1)",
+          "force": "BLUE",
+          "echelon": "SQUAD",
+          "type": "CAVALRY",
+          "strength": "10 Orang",
+          "weapon": "RIFLE",
+          "lat": -6.9218,
+          "lng": 107.6062,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -6.9025,
+              "lng": 107.6187
+            }
+          ],
+          "status": "WAITING",
+          "hp": 500,
+          "maxHp": 500,
+          "currentWaypointIndex": 0,
+          "originLat": -6.9218,
+          "originLng": 107.6062,
+          "routeName": "Rute Regu 3",
+          "hideAtStart": true,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786412074427,
+          "arrivalTime": 1786415674427,
+          "calculatedSpeed": 6.387318647615701e-9
+        }
+      },
+      "updatedAt": "2026-08-11T00:34:34.975Z"
+    }
+  }
+}

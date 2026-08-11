@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String
+  role      Role     @default(SISWA)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  scenarios Scenario[] @relation("ScenarioCreator")
+}
+
+enum Role {
+  ADMINISTRATOR
+  EXERCISE_DIRECTOR
+  BLUE_FORCE_COMMANDER
+  RED_FORCE_COMMANDER
+  OBSERVER
+  SISWA
+}
+
+model Scenario {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  date        DateTime
+  location    String
+  mapUrl      String?
+  objective   String?
+  winCondition String?
+  duration    Int      // Duration in minutes
+  weather     String?
+  visibility  String?
+  notes       String?
+  
+  isActive    Boolean  @default(false)
+  isArchived  Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creatorId   String
+  creator     User     @relation("ScenarioCreator", fields: [creatorId], references: [id])
+
+  organizations Organization[]
+  events        Event[]
+}
+
+model Organization {
+  id          String   @id @default(uuid())
+  scenarioId  String
+  scenario    Scenario @relation(fields: [scenarioId], references: [id])
+  
+  name        String
+  force       ForceType
+  level       OrgLevel
+  color       String?
+  symbolUrl   String?
+  objective   String?
+  
+  parentId    String?
+  parent      Organization?  @relation("OrgHierarchy", fields: [parentId], references: [id])
+  children    Organization[] @relation("OrgHierarchy")
+  
+  units       Unit[]
+}
+
+enum ForceType {
+  BLUE
+  RED
+  NEUTRAL
+}
+
+enum OrgLevel {
+  REGU
+  PELETON
+  KOMPI
+  BATALYON
+  BRIGADE
+  DIVISI
+}
+
+model Unit {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  
+  name           String
+  type           UnitType
+  natoSymbolUrl  String?
+  
+  lat            Float?
+  lng            Float?
+  status         String?
+  health         Int          @default(100)
+  logistics      Int          @default(100)
+  morale         Int          @default(100)
+}
+
+enum UnitType {
+  INFANTRY
+  CAVALRY
+  ARTILLERY
+  AIR_FORCE
+  NAVY
+  LOGISTICS
+  COMMAND_POST
+  DRONE
+  HELICOPTER
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  scenarioId  String
+  scenario    Scenario @relation(fields: [scenarioId], references: [id])
+  
+  timestamp   DateTime @default(now())
+  eventType   String
+  description String
+  sourceId    String?  // ID of the user or unit causing the event
+  targetId    String?  // ID of the target unit (if any)
+}
