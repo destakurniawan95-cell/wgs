@@ -88,31 +88,6 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-
-        {/* Right Column - Logs */}
-        <div className="col-right">
-          <div className="panel log-panel">
-            <h3><Clock size={18} /> TIMELINE TERAKHIR</h3>
-            <ul className="log-list">
-              <li>
-                <span className="time">13:45</span>
-                <span className="event blue">Blue Force 1 pindah ke WP-Alpha</span>
-              </li>
-              <li>
-                <span className="time">13:42</span>
-                <span className="event red">Red Force terdeteksi di Sektor 4</span>
-              </li>
-              <li>
-                <span className="time">13:30</span>
-                <span className="event system">Skenario Gladi Mako Dimulai</span>
-              </li>
-              <li>
-                <span className="time">13:15</span>
-                <span className="event system">Seluruh jaring komunikasi aktif</span>
-              </li>
-            </ul>
-          </div>
-        </div>
       </main>
     </div>
   );

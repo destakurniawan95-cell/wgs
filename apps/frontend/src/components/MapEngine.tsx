@@ -763,7 +763,21 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
               </div>
               
               {showScheduleMenu && (
-                <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '10px', background: 'rgba(20, 20, 20, 0.95)', border: '1px solid rgba(255,255,255,0.2)', padding: '15px', borderRadius: '8px', zIndex: 100, width: '600px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)' }}>
+                <div style={{ 
+                  position: 'absolute', 
+                  top: '100%', 
+                  right: 0, 
+                  marginTop: '10px', 
+                  background: 'rgba(20, 20, 20, 0.95)', 
+                  border: '1px solid rgba(255,255,255,0.2)', 
+                  padding: '15px', 
+                  borderRadius: '8px', 
+                  zIndex: 100, 
+                  width: '600px', 
+                  maxWidth: 'calc(100vw - 32px)',
+                  overflowX: 'auto',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.5)' 
+                }}>
                   <span style={{ fontSize: '0.85rem', color: '#fbbf24', fontWeight: 'bold', display: 'block', marginBottom: '10px', borderBottom: '1px solid #444', paddingBottom: '5px' }}>TIME TABLE PERGERAKAN PASUKAN</span>
                   {Object.values(units).some(u => u.waypoints && u.waypoints.length > 0) ? (
                     <div style={{ maxHeight: '400px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '15px' }}>
@@ -787,7 +801,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                         ];
 
                         return (
-                          <div key={unit.id} style={{ background: '#333', borderRadius: '6px', overflow: 'hidden', border: `1px solid ${unit.force === 'BLUE' ? '#3b82f6' : '#ef4444'}` }}>
+                          <div key={unit.id} style={{ background: '#333', borderRadius: '6px', overflowX: 'auto', border: `1px solid ${unit.force === 'BLUE' ? '#3b82f6' : '#ef4444'}` }}>
                             <div style={{ background: unit.force === 'BLUE' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(239, 68, 68, 0.2)', padding: '8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                               <span style={{ color: unit.force === 'BLUE' ? '#60a5fa' : '#f87171', fontWeight: 'bold', fontSize: '0.9rem' }}>
                                 {unit.name}
