@@ -24,46 +24,70 @@ export default function TacticalSymbol({ force, echelon, type, selected }: Tacti
   };
 
   const renderIcon = () => {
-    const iconStyle = { width: '26px', height: '26px', color: '#ffffff' };
+    const svgProps = { viewBox: "0 0 100 100", style: { width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 } as any };
+    const strokeProps = { stroke: "white", strokeWidth: 8, fill: "none" };
     
     switch (type) {
-      case 'CAVALRY':
-        return (
-          <svg viewBox="0 0 512 512" fill="currentColor" style={iconStyle}>
-            {/* Detailed Tank SVG */}
-            <path d="M496 224H368V144c0-26.51-21.49-48-48-48H176c-26.51 0-48 21.49-48 48v80H80c-44.18 0-80 35.82-80 80v64c0 44.18 35.82 80 80 80h352c44.18 0 80-35.82 80-80v-64c0-44.18-35.82-80-80-80zm-160-96h-176v96h176v-96zm-224 256c-22.09 0-40-17.91-40-40s17.91-40 40-40 40 17.91 40 40-17.91 40-40 40zm112 0c-22.09 0-40-17.91-40-40s17.91-40 40-40 40 17.91 40 40-17.91 40-40 40zm112 0c-22.09 0-40-17.91-40-40s17.91-40 40-40 40 17.91 40 40-17.91 40-40 40zm112 0c-22.09 0-40-17.91-40-40s17.91-40 40-40 40 17.91 40 40-17.91 40-40 40zM496 256v32H368v-32h128z" />
-          </svg>
-        );
       case 'INFANTRY':
         return (
-          <svg viewBox="0 0 24 24" fill="white" style={iconStyle}>
-            <circle cx="12" cy="6" r="3" />
-            <path d="M14 10H10c-1.66 0-3 1.34-3 3v7h2v-5h2v5h2v-7h4v-1h-5v-2z" />
-            <path d="M19 11v-1h3v2h-3z" />
-            <rect x="18" y="10" width="4" height="2" />
+          <svg {...svgProps}>
+            <line x1="0" y1="0" x2="100" y2="100" {...strokeProps} />
+            <line x1="100" y1="0" x2="0" y2="100" {...strokeProps} />
+          </svg>
+        );
+      case 'CAVALRY':
+        return (
+          <svg {...svgProps}>
+            <ellipse cx="50" cy="50" rx="35" ry="20" {...strokeProps} />
           </svg>
         );
       case 'ARTILLERY':
         return (
-          <svg viewBox="0 0 24 24" fill="white" style={iconStyle}>
-            <path d="M12 2L4 20h16L12 2zm0 4l4.5 11h-9L12 6z" />
-            <circle cx="12" cy="16" r="2" />
-            <path d="M12 16l-4-6" stroke="white" strokeWidth="1.5" />
+          <svg {...svgProps}>
+            <circle cx="50" cy="50" r="15" fill="white" />
           </svg>
         );
-      case 'ENGINEER': return <Wrench style={iconStyle} />;
-      case 'LOGISTICS': return <Truck style={iconStyle} />;
-      case 'MEDICAL': return <Activity style={iconStyle} />;
-      case 'SIGNAL': return <Radio style={iconStyle} />;
-      case 'MILITARY_POLICE': return <ShieldAlert style={iconStyle} />;
-      case 'TOPOGRAPHY': return <MapIcon style={iconStyle} />;
-      case 'FINANCE': return <DollarSign style={iconStyle} />;
-      case 'LEGAL': return <Scale style={iconStyle} />;
-      case 'INTELLIGENCE': return <Eye style={iconStyle} />;
-      case 'AVIATION':
-      case 'AIR_DEFENSE': return <Plane style={iconStyle} />;
+      case 'AIR_DEFENSE':
+        return (
+          <svg {...svgProps}>
+            <path d="M 20,80 A 30,30 0 0,1 80,80" {...strokeProps} />
+            <line x1="50" y1="50" x2="50" y2="20" {...strokeProps} />
+          </svg>
+        );
+      case 'ENGINEER':
+        return (
+          <svg {...svgProps}>
+            <polyline points="20,80 50,20 80,80" {...strokeProps} />
+          </svg>
+        );
+      case 'MEDICAL':
+        return (
+          <svg {...svgProps}>
+            <line x1="50" y1="20" x2="50" y2="80" {...strokeProps} />
+            <line x1="20" y1="50" x2="80" y2="50" {...strokeProps} />
+          </svg>
+        );
+      case 'SIGNAL':
+        return (
+          <svg {...svgProps}>
+            <polyline points="60,20 40,50 60,50 40,80" {...strokeProps} strokeLinejoin="bevel" />
+          </svg>
+        );
+      case 'LOGISTICS':
+        return (
+          <svg {...svgProps}>
+            <line x1="10" y1="80" x2="90" y2="80" {...strokeProps} />
+          </svg>
+        );
       default:
-        return <span style={{ color: 'white', fontWeight: 'bold', fontSize: '18px' }}>?</span>;
+        let abbr = '?';
+        if (type === 'MILITARY_POLICE') abbr = 'PM';
+        if (type === 'TOPOGRAPHY') abbr = 'CTP';
+        if (type === 'FINANCE') abbr = 'KU';
+        if (type === 'LEGAL') abbr = 'HK';
+        if (type === 'INTELLIGENCE') abbr = 'INT';
+        if (type === 'AVIATION') abbr = 'AV';
+        return <div style={{ color: 'white', fontWeight: 'bold', fontSize: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>{abbr}</div>;
     }
   };
 
@@ -91,15 +115,15 @@ export default function TacticalSymbol({ force, echelon, type, selected }: Tacti
 
       {/* Frame / Background */}
       <div style={{
-        width: '36px',
-        height: '36px',
+        width: '40px',
+        height: '32px', // standard tactical symbol is usually slightly rectangular
         backgroundColor: color,
         border: `3px solid ${strokeColor}`,
-        borderRadius: force === 'BLUE' ? '8px' : '18px', // Blue uses rounded square, Red uses circle
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        boxShadow: 'inset 0 0 8px rgba(0,0,0,0.3)'
+        position: 'relative',
+        boxShadow: 'inset 0 0 5px rgba(0,0,0,0.5)'
       }}>
         {renderIcon()}
       </div>

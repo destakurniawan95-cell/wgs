@@ -1319,5 +1319,331 @@
       },
       "updatedAt": "2026-08-11T00:34:34.975Z"
     }
+  },
+  "sofia": {
+    "coba": {
+      "units": {
+        "unit-1786436331253": {
+          "id": "unit-1786436331253",
+          "name": "Pasukan unit",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.890952182433281,
+          "lng": 107.57863549306404,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.889739277763681,
+              "lng": 107.59049526055145
+            },
+            {
+              "lat": -6.8973865683066435,
+              "lng": 107.60989534990665
+            },
+            {
+              "lat": -6.8992070861904295,
+              "lng": 107.62195183586675
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "sofia",
+          "currentWaypointIndex": 0,
+          "originLat": -6.890952182433281,
+          "originLng": 107.57863549306404,
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.897693701556477,
+                  "lng": 107.62160597210499
+                },
+                {
+                  "lat": -6.894629506821644,
+                  "lng": 107.61451860230414
+                },
+                {
+                  "lat": -6.8929730257408295,
+                  "lng": 107.58810895590261
+                }
+              ],
+              "departureTime": 1786435623633,
+              "originLat": -6.8992070861904295,
+              "originLng": 107.62195183586675,
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786435623633
+        },
+        "unit-1786436342551": {
+          "id": "unit-1786436342551",
+          "name": "Pasukan unit",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.894806326813992,
+          "lng": 107.57824335125468,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.895534360731048,
+              "lng": 107.58653228100377
+            },
+            {
+              "lat": -6.896242439714854,
+              "lng": 107.59024112161558
+            },
+            {
+              "lat": -6.89992443336395,
+              "lng": 107.60179558659848
+            },
+            {
+              "lat": -6.900503506422879,
+              "lng": 107.62143465193282
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "sofia",
+          "currentWaypointIndex": 0,
+          "originLat": -6.894806326813992,
+          "originLng": 107.57824335125468,
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.899182818475438,
+                  "lng": 107.61576404988108
+                },
+                {
+                  "lat": -6.897683044525394,
+                  "lng": 107.60618047985116
+                },
+                {
+                  "lat": -6.896745683394769,
+                  "lng": 107.598438088298
+                },
+                {
+                  "lat": -6.89412691164658,
+                  "lng": 107.58866090479137
+                }
+              ],
+              "departureTime": 1786435623633,
+              "originLat": -6.900503506422879,
+              "originLng": 107.62143465193282,
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786435623633
+        },
+        "unit-1786436485833": {
+          "id": "unit-1786436485833",
+          "name": "Pasukan unit",
+          "force": "RED",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.910310898031028,
+          "lng": 107.61938261649328,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.901952384294745,
+              "lng": 107.60222736094494
+            },
+            {
+              "lat": -6.896548222803091,
+              "lng": 107.59085786719794
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "gendhis",
+          "currentWaypointIndex": 0,
+          "originLat": -6.910310898031028,
+          "originLng": 107.61938261649328,
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786435623633
+        }
+      },
+      "updatedAt": "2026-08-11T08:24:55.719Z"
+    }
+  },
+  "gendhis": {
+    "coba": {
+      "units": {
+        "unit-1786436331253": {
+          "id": "unit-1786436331253",
+          "name": "Pasukan unit",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.890952182433281,
+          "lng": 107.57863549306404,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.889739277763681,
+              "lng": 107.59049526055145
+            },
+            {
+              "lat": -6.8973865683066435,
+              "lng": 107.60989534990665
+            },
+            {
+              "lat": -6.8992070861904295,
+              "lng": 107.62195183586675
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "sofia",
+          "currentWaypointIndex": 0,
+          "originLat": -6.890952182433281,
+          "originLng": 107.57863549306404,
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.897693701556477,
+                  "lng": 107.62160597210499
+                },
+                {
+                  "lat": -6.894629506821644,
+                  "lng": 107.61451860230414
+                },
+                {
+                  "lat": -6.8929730257408295,
+                  "lng": 107.58810895590261
+                }
+              ],
+              "departureTime": 1786435623633,
+              "originLat": -6.8992070861904295,
+              "originLng": 107.62195183586675,
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786435623633
+        },
+        "unit-1786436342551": {
+          "id": "unit-1786436342551",
+          "name": "Pasukan unit",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.894806326813992,
+          "lng": 107.57824335125468,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.895534360731048,
+              "lng": 107.58653228100377
+            },
+            {
+              "lat": -6.896242439714854,
+              "lng": 107.59024112161558
+            },
+            {
+              "lat": -6.89992443336395,
+              "lng": 107.60179558659848
+            },
+            {
+              "lat": -6.900503506422879,
+              "lng": 107.62143465193282
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "sofia",
+          "currentWaypointIndex": 0,
+          "originLat": -6.894806326813992,
+          "originLng": 107.57824335125468,
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [
+            {
+              "waypoints": [
+                {
+                  "lat": -6.899182818475438,
+                  "lng": 107.61576404988108
+                },
+                {
+                  "lat": -6.897683044525394,
+                  "lng": 107.60618047985116
+                },
+                {
+                  "lat": -6.896745683394769,
+                  "lng": 107.598438088298
+                },
+                {
+                  "lat": -6.89412691164658,
+                  "lng": 107.58866090479137
+                }
+              ],
+              "departureTime": 1786435623633,
+              "originLat": -6.900503506422879,
+              "originLng": 107.62143465193282,
+              "hideAtStart": false,
+              "hideAtEnd": false
+            }
+          ],
+          "departureTime": 1786435623633
+        },
+        "unit-1786436485833": {
+          "id": "unit-1786436485833",
+          "name": "Pasukan unit",
+          "force": "RED",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "10 Personel",
+          "lat": -6.910310898031028,
+          "lng": 107.61938261649328,
+          "status": "WAITING",
+          "waypoints": [
+            {
+              "lat": -6.901952384294745,
+              "lng": 107.60222736094494
+            },
+            {
+              "lat": -6.896548222803091,
+              "lng": 107.59085786719794
+            }
+          ],
+          "hp": 100,
+          "maxHp": 100,
+          "weapon": "RIFLE",
+          "owner": "gendhis",
+          "currentWaypointIndex": 0,
+          "originLat": -6.910310898031028,
+          "originLng": 107.61938261649328,
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786435623633
+        }
+      },
+      "updatedAt": "2026-08-11T08:25:25.618Z"
+    }
   }
 }

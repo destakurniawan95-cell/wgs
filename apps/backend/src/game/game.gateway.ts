@@ -22,7 +22,7 @@ export interface UnitState {
   waypoints: { lat: number, lng: number }[];
   hp: number;
   maxHp: number;
-  weapon: 'RIFLE' | 'CANNON' | 'NONE';
+  weapon: 'LIGHT' | 'MEDIUM' | 'HEAVY' | 'NONE' | 'RIFLE' | 'CANNON' | string;
   weaponRange?: number; // Custom weapon range in meters
   owner?: string;
   departureTime?: number; // Unix timestamp in ms
@@ -39,6 +39,9 @@ export interface UnitState {
 
 // Weapon Definitions
 const WEAPONS = {
+  'LIGHT': { rangeMeters: 300, damagePerTick: 5 },
+  'MEDIUM': { rangeMeters: 1000, damagePerTick: 15 },
+  'HEAVY': { rangeMeters: 2500, damagePerTick: 30 },
   'RIFLE': { rangeMeters: 300, damagePerTick: 5 },
   'CANNON': { rangeMeters: 1500, damagePerTick: 20 },
   'NONE': { rangeMeters: 0, damagePerTick: 0 }
@@ -70,6 +73,20 @@ interface ScenariosDB {
   }
 }
 
+// Global Active Room State
+let activeRoom = {
+  isActive: false,
+  code: '',
+  password: ''
+};
+
+interface RoomUser {
+  socketId: string;
+  username: string;
+  role: string;
+}
+let roomUsers: RoomUser[] = [];
+
 @WebSocketGateway({
   cors: {
     origin: '*',
@@ -90,6 +107,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private simulationTime: number = this.initialScenarioTime; // Global simulation clock
   private unitsSnapshot: Record<string, UnitState> | null = null;
   private timeSnapshot: number | null = null;
+  private connectedClients: number = 0;
 
   // Skenario Gedung Sate Prototype
   private units: Record<string, UnitState> = {
@@ -268,14 +286,24 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   handleConnection(client: Socket) {
-    console.log(`Client connected: ${client.id}`);
-    // Send initial state to the connected client
+    this.connectedClients++;
+    this.server.emit('connectionsUpdated', this.connectedClients);
+    client.emit('roomStatus', { isActive: activeRoom.isActive });
+    client.emit('roomUsersUpdated', roomUsers);
     client.emit('syncState', Object.values(this.units));
+    client.emit('syncTime', this.simulationTime);
     client.emit('phaseUpdated', this.gamePhase);
     client.emit('timeControlUpdated', { state: this.simulationState, speed: this.simulationSpeed, autoEngage: this.autoEngage });
   }
 
   handleDisconnect(client: Socket) {
+    this.connectedClients--;
+    this.server.emit('connectionsUpdated', this.connectedClients);
+    
+    // Remove user from room
+    roomUsers = roomUsers.filter(u => u.socketId !== client.id);
+    this.server.emit('roomUsersUpdated', roomUsers);
+    
     console.log(`Client disconnected: ${client.id}`);
   }
 
@@ -601,6 +629,17 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
+  @SubscribeMessage('updateUnitWeapon')
+  handleUpdateUnitWeapon(client: Socket, payload: { unitId: string, weapon: string, range: number }) {
+    console.log(`Update unit weapon request:`, payload);
+    const unit = this.units[payload.unitId];
+    if (unit) {
+      unit.weapon = payload.weapon;
+      unit.weaponRange = payload.range;
+      this.server.emit('unitUpdated', unit);
+    }
+  }
+
   @SubscribeMessage('deleteUnit')
   handleDeleteUnit(client: Socket, payload: { unitId: string }) {
     console.log(`Deleting unit:`, payload.unitId);
@@ -700,6 +739,43 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.server.emit('timeControlUpdated', { state: this.simulationState, speed: this.simulationSpeed, autoEngage: this.autoEngage });
     
     client.emit('scenarioReset', { success: true });
+  }
+
+  // --- Room Management ---
+  @SubscribeMessage('getRoomStatus')
+  handleGetRoomStatus(client: Socket) {
+    client.emit('roomStatus', { isActive: activeRoom.isActive });
+    client.emit('roomUsersUpdated', roomUsers);
+  }
+
+  @SubscribeMessage('createRoom')
+  handleCreateRoom(client: Socket, payload: { code: string, password: string, username: string, role: string }) {
+    activeRoom = {
+      isActive: true,
+      code: payload.code,
+      password: payload.password
+    };
+    
+    roomUsers = [{ socketId: client.id, username: payload.username, role: payload.role }];
+    
+    this.server.emit('roomStatus', { isActive: true });
+    this.server.emit('roomUsersUpdated', roomUsers);
+    client.emit('joinRoomResult', { success: true });
+  }
+
+  @SubscribeMessage('joinRoom')
+  handleJoinRoom(client: Socket, payload: { code: string, password: string, username: string, role: string }) {
+    if (activeRoom.isActive && activeRoom.code === payload.code && activeRoom.password === payload.password) {
+      
+      // Remove previous entry if any
+      roomUsers = roomUsers.filter(u => u.socketId !== client.id);
+      roomUsers.push({ socketId: client.id, username: payload.username, role: payload.role });
+      
+      client.emit('joinRoomResult', { success: true });
+      this.server.emit('roomUsersUpdated', roomUsers);
+    } else {
+      client.emit('joinRoomResult', { success: false, message: 'Kode atau Password salah, atau Room belum dibuat.' });
+    }
   }
 }
 

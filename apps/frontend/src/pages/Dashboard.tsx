@@ -1,6 +1,6 @@
 import { Activity, Users, Map as MapIcon, MessageSquare, Clock, ArrowLeft, Maximize } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import MapEngine from '../components/MapEngine';
 import './Dashboard.css';
 
@@ -9,8 +9,17 @@ export default function Dashboard() {
   const location = useLocation();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   
-  const userRole = location.state?.role || 'WASDAL';
-  const username = location.state?.username || 'GUEST';
+  const [userRole, setUserRole] = useState<'WASDAL' | 'BLUE_FORCE' | 'RED_FORCE'>(location.state?.role || 'WASDAL');
+  const [username, setUsername] = useState<string>(location.state?.username || 'GUEST');
+
+  useEffect(() => {
+    const handleUpdateRole = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent.detail) setUserRole(customEvent.detail);
+    };
+    window.addEventListener('updateRole', handleUpdateRole);
+    return () => window.removeEventListener('updateRole', handleUpdateRole);
+  }, []);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -32,6 +41,7 @@ export default function Dashboard() {
           <span className="badge">EXERCISE DIRECTOR</span>
         </div>
         <div className="header-right">
+          <div id="room-controls-portal" style={{ marginRight: '15px' }}></div>
           <div className="status-item">
             <span className="status-label">USER ROLE</span>
             <span className={`status-value ${userRole === 'BLUE_FORCE' ? 'blue' : userRole === 'RED_FORCE' ? 'red' : 'green'}`}>
@@ -75,12 +85,15 @@ export default function Dashboard() {
         <div className="col-center">
           <div className="panel map-preview-panel" ref={mapContainerRef}>
             <div className="panel-header">
-              <h3>MONITORING UTAMA</h3>
-              <div id="simulation-controls-portal"></div>
-              <div className="panel-actions">
-                <button className="small-btn" onClick={toggleFullscreen}>
-                  <Maximize size={12} style={{ marginRight: '5px' }} /> FULLSCREEN
-                </button>
+              <div className="header-controls">
+                <div id="room-controls-portal"></div>
+                <div id="sim-controls-portal"></div>
+            
+                <div className="user-profile">
+                  <button className="small-btn" onClick={toggleFullscreen}>
+                    <Maximize size={12} style={{ marginRight: '5px' }} /> FULLSCREEN
+                  </button>
+                </div>
               </div>
             </div>
             <div className="map-placeholder" style={{ padding: 0, overflow: 'hidden' }}>

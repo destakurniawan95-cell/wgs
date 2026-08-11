@@ -1,42 +1,17 @@
 export const playGunshotSound = () => {
   try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextClass) return;
-    
-    const audioCtx = new AudioContextClass();
-    
-    // Create a buffer for white noise
-    const bufferSize = audioCtx.sampleRate * 0.3; // 0.3 seconds duration
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    
-    // Fill the buffer with white noise (random values between -1 and 1)
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = buffer;
-    
-    // Use a lowpass filter to make it sound muffled and punchy like a distant rifle
-    const noiseFilter = audioCtx.createBiquadFilter();
-    noiseFilter.type = 'lowpass';
-    noiseFilter.frequency.value = 1000; // 1000Hz cutoff
-    
-    const noiseGain = audioCtx.createGain();
-    
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(audioCtx.destination);
-    
-    const now = audioCtx.currentTime;
-    
-    // Envelope for gunshot: quick attack, fast decay
-    noiseGain.gain.setValueAtTime(1, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-    
-    noise.start(now);
-    noise.stop(now + 0.2);
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(150, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.5, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.1);
   } catch (e) {
     console.error("Audio playback failed", e);
   }
@@ -44,99 +19,75 @@ export const playGunshotSound = () => {
 
 export const playCannonSound = () => {
   try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextClass) return;
-    
-    const audioCtx = new AudioContextClass();
-    const now = audioCtx.currentTime;
-    
-    // Low frequency sine wave for the boom
-    const osc = audioCtx.createOscillator();
-    osc.type = 'sine';
-    
-    // Frequency drop for the boom effect
-    osc.frequency.setValueAtTime(150, now);
-    osc.frequency.exponentialRampToValueAtTime(0.01, now + 0.5);
-    
-    const oscGain = audioCtx.createGain();
-    oscGain.gain.setValueAtTime(1, now);
-    oscGain.gain.exponentialRampToValueAtTime(0.01, now + 1);
-    
-    osc.connect(oscGain);
-    oscGain.connect(audioCtx.destination);
-    
-    // Noise for the crunch/explosion part
-    const bufferSize = audioCtx.sampleRate * 1.5;
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const bufferSize = ctx.sampleRate * 1.5;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 3);
     }
-    const noise = audioCtx.createBufferSource();
+    const noise = ctx.createBufferSource();
     noise.buffer = buffer;
     
-    const noiseFilter = audioCtx.createBiquadFilter();
-    noiseFilter.type = 'lowpass';
-    noiseFilter.frequency.setValueAtTime(800, now);
-    noiseFilter.frequency.linearRampToValueAtTime(100, now + 1);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(500, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(20, ctx.currentTime + 1.5);
     
-    const noiseGain = audioCtx.createGain();
-    noiseGain.gain.setValueAtTime(1, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
-    
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(audioCtx.destination);
-    
-    osc.start(now);
-    osc.stop(now + 1);
-    noise.start(now);
-    noise.stop(now + 1.5);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
   } catch (e) {
     console.error('Cannon audio failed', e);
   }
 };
 
+let rumbleCtx: AudioContext | null = null;
 export const startEngineRumble = () => {
   try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextClass) return () => {};
-    
-    const audioCtx = new AudioContextClass();
-    const osc = audioCtx.createOscillator();
-    osc.type = 'sawtooth';
-    osc.frequency.value = 50; // Low frequency for engine rumble
-    
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 150; // Muffled engine
-    
-    // Create an LFO to modulate the filter for a 'chugging' sound
-    const lfo = audioCtx.createOscillator();
-    lfo.type = 'square'; // harsher chug
-    lfo.frequency.value = 10; // 10 Hz chug for fast movement
-    
-    const lfoGain = audioCtx.createGain();
-    lfoGain.gain.value = 100; // Modulation depth (more pronounced)
+    if (!rumbleCtx) rumbleCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (rumbleCtx.state === 'suspended') rumbleCtx.resume();
+
+    const rumbleOsc = rumbleCtx.createOscillator();
+    rumbleOsc.type = 'sawtooth';
+    rumbleOsc.frequency.value = 40;
+
+    const rumbleFilter = rumbleCtx.createBiquadFilter();
+    rumbleFilter.type = 'lowpass';
+    rumbleFilter.frequency.value = 100;
+
+    const rumbleGain = rumbleCtx.createGain();
+    rumbleGain.gain.value = 0.5;
+
+    const lfo = rumbleCtx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 8;
+    const lfoGain = rumbleCtx.createGain();
+    lfoGain.gain.value = 20;
     
     lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-    
-    const gain = audioCtx.createGain();
-    gain.gain.value = 0.5; // Louder rumble
-    
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    
-    osc.start();
+    lfoGain.connect(rumbleFilter.frequency);
     lfo.start();
+
+    rumbleOsc.connect(rumbleFilter);
+    rumbleFilter.connect(rumbleGain);
+    rumbleGain.connect(rumbleCtx.destination);
+    
+    rumbleOsc.start();
     
     return () => {
       try {
-        osc.stop();
-        lfo.stop();
-        audioCtx.close();
+        if (rumbleOsc) {
+          rumbleOsc.stop();
+          rumbleOsc.disconnect();
+          lfo.stop();
+          lfo.disconnect();
+        }
       } catch (e) {}
     };
   } catch (e) {
@@ -144,57 +95,40 @@ export const startEngineRumble = () => {
   }
 };
 
+let marchCtx: AudioContext | null = null;
 export const startInfantryMarching = () => {
   try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextClass) return () => {};
-    
-    const audioCtx = new AudioContextClass();
-    let isPlaying = true;
-    let nextStepTime = audioCtx.currentTime;
-    
-    const scheduleStep = () => {
-      if (!isPlaying) return;
-      while (nextStepTime < audioCtx.currentTime + 0.5) {
-        // Play one footstep
-        const bufferSize = audioCtx.sampleRate * 0.15;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-        
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        
-        const noiseFilter = audioCtx.createBiquadFilter();
-        noiseFilter.type = 'bandpass';
-        noiseFilter.frequency.value = 800; // Crunch sound
-        
-        const noiseGain = audioCtx.createGain();
-        noiseGain.gain.setValueAtTime(0, nextStepTime);
-        noiseGain.gain.linearRampToValueAtTime(0.4, nextStepTime + 0.05); // Louder steps
-        noiseGain.gain.exponentialRampToValueAtTime(0.01, nextStepTime + 0.15);
-        
-        noise.connect(noiseFilter);
-        noiseFilter.connect(noiseGain);
-        noiseGain.connect(audioCtx.destination);
-        
-        noise.start(nextStepTime);
-        noise.stop(nextStepTime + 0.15);
-        
-        nextStepTime += 0.5; // step every 0.5 seconds
+    if (!marchCtx) marchCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (marchCtx.state === 'suspended') marchCtx.resume();
+
+    const playStep = () => {
+      if (!marchCtx) return;
+      const bufferSize = marchCtx.sampleRate * 0.1;
+      const buffer = marchCtx.createBuffer(1, bufferSize, marchCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
       }
-      setTimeout(scheduleStep, 100);
+      const noise = marchCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = marchCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1000;
+      
+      const gain = marchCtx.createGain();
+      gain.gain.value = 0.2;
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(marchCtx.destination);
+      noise.start();
     };
-    
-    scheduleStep();
-    
+
+    const marchInterval = setInterval(playStep, 600);
+    playStep();
+
     return () => {
-      isPlaying = false;
-      try {
-        audioCtx.close();
-      } catch (e) {}
+      if (marchInterval) clearInterval(marchInterval);
     };
   } catch (e) {
     return () => {};
