@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: wgs-backend
+    env: node
+    rootDir: apps/backend
+    buildCommand: pnpm install && pnpm build
+    startCommand: pnpm start:prod
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: NODE_ENV
+        value: production
+
+  - type: web
+    name: wgs-frontend
+    env: static
+    rootDir: apps/frontend
+    buildCommand: pnpm install && pnpm build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_BACKEND_URL
+        fromService:
+          type: web
+          name: wgs-backend
+          envVarKey: RENDER_EXTERNAL_URL
