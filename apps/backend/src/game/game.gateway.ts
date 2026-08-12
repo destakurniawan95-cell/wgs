@@ -459,8 +459,8 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     
     const newUnit = {
       ...payload,
-      waypoints: [],
-      status: 'IDLE',
+      waypoints: payload.waypoints || [],
+      status: payload.status || 'IDLE',
       hp: payload.hp || defaultHp,
       maxHp: payload.maxHp || defaultHp,
       weapon: payload.weapon || 'RIFLE',

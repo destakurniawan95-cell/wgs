@@ -407,9 +407,9 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
       // Optimistic Update: Render instantly on screen!
       setUnits(prev => ({ ...prev, [newId]: newUnit }));
 
-      if (socket) {
+      if (socket && hasJoinedRoom) {
         socket.emit('spawnUnit', newUnit);
-      } else {
+      } else if (!socket) {
         alert("Peringatan: Tidak terhubung ke server! Pasukan hanya tampil secara offline sementara.");
       }
 
@@ -700,53 +700,52 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
       style={{ width: '100%', height: '100%', position: 'relative' }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* ROOM JOIN PANEL */}
+      {/* COMPACT ROOM JOIN PANEL */}
       {!hasJoinedRoom && (
-        <div style={{ position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pointerEvents: 'none' }}>
-          <div style={{ background: 'rgba(20,20,20,0.95)', padding: '20px', borderRadius: '8px', border: '1px solid #444', textAlign: 'center', minWidth: '320px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)', pointerEvents: 'auto', backdropFilter: 'blur(5px)' }}>
-            <h2 style={{ color: '#fff', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-              {userRole === 'WASDAL' ? 'MENU BUAT ROOM (WASDAL)' : 'BERGABUNG KE ROOM'}
-            </h2>
+        <div style={{ position: 'absolute', top: '10px', right: '10px', zIndex: 9999, display: 'flex', flexDirection: 'column', pointerEvents: 'auto' }}>
+          <div style={{ background: 'rgba(20,20,20,0.95)', padding: '15px', borderRadius: '8px', border: '1px solid #444', minWidth: '250px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)', backdropFilter: 'blur(5px)' }}>
+            <h3 style={{ color: '#fff', marginTop: 0, marginBottom: '10px', fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {userRole === 'WASDAL' ? 'BUAT ROOM (WASDAL)' : 'OFFLINE - MASUK ROOM'}
+            </h3>
             
             {(!isRoomActive && userRole !== 'WASDAL') ? (
-              <div style={{ padding: '20px', background: '#333', borderRadius: '8px', border: '1px solid #555' }}>
-                <p style={{ color: '#fbbf24', margin: 0, fontWeight: 'bold' }}>Menunggu WASDAL membuat Room...</p>
+              <div style={{ padding: '10px', background: '#333', borderRadius: '4px', border: '1px solid #555' }}>
+                <p style={{ color: '#fbbf24', margin: 0, fontWeight: 'bold', fontSize: '0.75rem', textAlign: 'center' }}>Menunggu WASDAL membuat Room...</p>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
-                  <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>KODE ROOM</label>
-                  <input type="text" placeholder="Masukkan Kode..." value={roomCodeInput} onChange={e => setRoomCodeInput(e.target.value)} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', letterSpacing: '2px', textAlign: 'center' }} />
-                </div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
-                  <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PASSWORD</label>
-                  <input type="password" placeholder="Masukkan Sandi..." value={roomPasswordInput} onChange={e => setRoomPasswordInput(e.target.value)} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', textAlign: 'center' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input type="text" placeholder="Kode" value={roomCodeInput} onChange={e => setRoomCodeInput(e.target.value)} style={{ flex: 1, padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '0.8rem', textAlign: 'center' }} />
+                  <input type="password" placeholder="Sandi" value={roomPasswordInput} onChange={e => setRoomPasswordInput(e.target.value)} style={{ flex: 1, padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '0.8rem', textAlign: 'center' }} />
                 </div>
 
                 {userRole !== 'WASDAL' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
-                    <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PILIH PERAN</label>
-                    <select value={userRole === 'BLUE_FORCE' || userRole === 'RED_FORCE' ? userRole : 'BLUE_FORCE'} onChange={e => {
-                        window.dispatchEvent(new CustomEvent('updateRole', { detail: e.target.value }));
-                    }} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', textAlign: 'center' }}>
-                      <option value="BLUE_FORCE">BLUE FORCE (Kubu Biru)</option>
-                      <option value="RED_FORCE">RED FORCE (Kubu Merah)</option>
-                    </select>
-                  </div>
+                  <select value={userRole === 'BLUE_FORCE' || userRole === 'RED_FORCE' ? userRole : 'BLUE_FORCE'} onChange={e => {
+                      window.dispatchEvent(new CustomEvent('updateRole', { detail: e.target.value }));
+                  }} style={{ padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '0.8rem', textAlign: 'center' }}>
+                    <option value="BLUE_FORCE">BLUE FORCE</option>
+                    <option value="RED_FORCE">RED FORCE</option>
+                  </select>
                 )}
 
-                {roomErrorMsg && <p style={{ color: '#ef4444', fontSize: '0.8rem', margin: 0, padding: '5px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '4px' }}>{roomErrorMsg}</p>}
+                {roomErrorMsg && <p style={{ color: '#ef4444', fontSize: '0.75rem', margin: 0, padding: '4px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '4px', textAlign: 'center' }}>{roomErrorMsg}</p>}
                 
-                {userRole === 'WASDAL' ? (
-                  <button onClick={() => socket?.emit('createRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole })} style={{ padding: '12px', background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
-                    BUAT & MASUK ROOM
-                  </button>
-                ) : (
-                  <button onClick={() => socket?.emit('joinRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole })} style={{ padding: '12px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
-                    GABUNG ROOM
-                  </button>
-                )}
+                <button onClick={() => {
+                  // Sync offline units before joining
+                  Object.values(units).forEach(u => {
+                    socket?.emit('spawnUnit', u);
+                    if (u.waypoints && u.waypoints.length > 0) {
+                      socket?.emit('updateUnitRoute', { unitId: u.id, waypoints: u.waypoints });
+                    }
+                  });
+                  if (userRole === 'WASDAL') {
+                    socket?.emit('createRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole });
+                  } else {
+                    socket?.emit('joinRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole });
+                  }
+                }} style={{ padding: '10px', background: userRole === 'WASDAL' ? '#3b82f6' : '#22c55e', color: userRole === 'WASDAL' ? '#fff' : '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                  {userRole === 'WASDAL' ? 'BUAT & MASUK' : 'GABUNG ROOM'}
+                </button>
               </div>
             )}
           </div>
@@ -1325,7 +1324,18 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                     if (newWeapon === 'LIGHT') newRange = 300;
                     else if (newWeapon === 'MEDIUM') newRange = 1000;
                     else if (newWeapon === 'HEAVY') newRange = 2500;
-                    socket?.emit('updateUnitWeapon', { unitId: unitContextMenu.unitId, weapon: newWeapon, range: newRange });
+                    if (hasJoinedRoom) socket?.emit('updateUnitWeapon', { unitId: unitContextMenu.unitId, weapon: newWeapon, range: newRange });
+                    else {
+                      // Offline update
+                      setUnits(prev => ({
+                        ...prev,
+                        [unitContextMenu.unitId]: {
+                          ...prev[unitContextMenu.unitId],
+                          weapon: newWeapon,
+                          weaponRange: newRange
+                        }
+                      }));
+                    }
                   }}
                   style={{ padding: '4px', borderRadius: '4px', border: '1px solid #555', background: '#333', color: 'white', fontSize: '0.8rem', marginBottom: '5px' }}
                 >
@@ -1342,12 +1352,22 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                   defaultValue={units[unitContextMenu.unitId]?.weaponRange ?? (units[unitContextMenu.unitId]?.weapon === 'HEAVY' ? 2500 : units[unitContextMenu.unitId]?.weapon === 'MEDIUM' ? 1000 : units[unitContextMenu.unitId]?.weapon === 'LIGHT' ? 300 : 0)}
                   onBlur={(e) => {
                     const val = parseInt(e.target.value);
-                    if (!isNaN(val)) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
+                    if (!isNaN(val)) {
+                      if (hasJoinedRoom) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
+                      else {
+                        setUnits(prev => ({ ...prev, [unitContextMenu.unitId]: { ...prev[unitContextMenu.unitId], weaponRange: val } }));
+                      }
+                    }
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       const val = parseInt(e.currentTarget.value);
-                      if (!isNaN(val)) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
+                      if (!isNaN(val)) {
+                        if (hasJoinedRoom) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
+                        else {
+                          setUnits(prev => ({ ...prev, [unitContextMenu.unitId]: { ...prev[unitContextMenu.unitId], weaponRange: val } }));
+                        }
+                      }
                     }
                   }}
                   style={{ padding: '4px', borderRadius: '4px', border: '1px solid #555', background: '#333', color: 'white', width: '120px', fontSize: '0.8rem' }}
@@ -1357,7 +1377,14 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                 onClick={(e) => {
                   e.stopPropagation();
                   if (confirm('Apakah Anda yakin ingin menghapus pasukan ini dari peta?')) {
-                    socket?.emit('deleteUnit', { unitId: unitContextMenu.unitId });
+                    if (hasJoinedRoom) socket?.emit('deleteUnit', { unitId: unitContextMenu.unitId });
+                    else {
+                      setUnits(prev => {
+                        const newU = { ...prev };
+                        delete newU[unitContextMenu.unitId];
+                        return newU;
+                      });
+                    }
                     if (selectedUnitId === unitContextMenu.unitId) setSelectedUnitId(null);
                   }
                   setUnitContextMenu(null);
@@ -1371,7 +1398,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
         )}
         
         {/* Draw Drawings */}
-        {hasJoinedRoom && drawings.map((d, i) => {
+        {drawings.map((d, i) => {
           if (d.type === 'PENCIL' || d.type === 'LINE') {
             return (
               <Source key={`draw-${i}`} id={`source-draw-${i}`} type="geojson" data={{
@@ -1418,7 +1445,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
         )}
         
         {/* Draw Units */}
-        {hasJoinedRoom && visibleUnits.map((unit) => (
+        {visibleUnits.map((unit) => (
           <Marker 
             key={unit.id} 
             longitude={unit.lng} 
