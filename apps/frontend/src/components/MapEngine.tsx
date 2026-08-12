@@ -121,6 +121,49 @@ const DateTimePicker = ({ value, onChange, disabled, style }: { value: number, o
   );
 };
 
+const getDistanceMeters = (lng1: number, lat1: number, lng2: number, lat2: number) => {
+  const R = 6378137;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+};
+
+const generateCirclePolygon = (centerLng: number, centerLat: number, radiusMeters: number, points = 64) => {
+  if (radiusMeters <= 0) return [[[centerLng, centerLat]]];
+  const coords = [];
+  const earthRadius = 6378137;
+  const lat = (centerLat * Math.PI) / 180;
+  const lng = (centerLng * Math.PI) / 180;
+  const d = radiusMeters / earthRadius;
+
+  for (let i = 0; i <= points; i++) {
+      const bearing = (i * 360) / points;
+      const bearingRad = (bearing * Math.PI) / 180;
+      
+      const targetLat = Math.asin(
+          Math.sin(lat) * Math.cos(d) +
+          Math.cos(lat) * Math.sin(d) * Math.cos(bearingRad)
+      );
+      const targetLng = lng + Math.atan2(
+          Math.sin(bearingRad) * Math.sin(d) * Math.cos(lat),
+          Math.cos(d) - Math.sin(lat) * Math.sin(targetLat)
+      );
+      
+      coords.push([
+          (targetLng * 180) / Math.PI,
+          (targetLat * 180) / Math.PI
+      ]);
+  }
+  return [coords];
+};
+
 export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: MapEngineProps) {
   const mapRef = useRef<any>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
@@ -151,6 +194,13 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
   // Spawn Unit States
   const [deployMode, setDeployMode] = useState<boolean>(false);
   const [drawingMode, setDrawingMode] = useState<boolean>(false);
+  const [drawings, setDrawings] = useState<{type: string, color: string, size?: number, text?: string, coordinates: any[]}[]>([]);
+  const [activeDrawing, setActiveDrawing] = useState<[number, number][]>([]);
+  const [currentDrawType, setCurrentDrawType] = useState<'PENCIL' | 'LINE' | 'CIRCLE' | 'TEXT'>('PENCIL');
+  const [currentDrawColor, setCurrentDrawColor] = useState<string>('#ef4444');
+  const [currentDrawSize, setCurrentDrawSize] = useState<number>(4);
+  const [currentDrawText, setCurrentDrawText] = useState<string>('');
+  const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [roomCodeInput, setRoomCodeInput] = useState<string>('');
   const [roomPasswordInput, setRoomPasswordInput] = useState<string>('');
   const [roomErrorMsg, setRoomErrorMsg] = useState<string>('');
@@ -178,6 +228,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
   const [leftPortalTarget, setLeftPortalTarget] = useState<HTMLElement | null>(null);
   const [roomPortalTarget, setRoomPortalTarget] = useState<HTMLElement | null>(null);
   const [simPortalTarget, setSimPortalTarget] = useState<HTMLElement | null>(null);
+  const [showRoomMenu, setShowRoomMenu] = useState<boolean>(false);
 
   useEffect(() => {
     setLeftPortalTarget(document.getElementById('left-panel-controls'));
@@ -640,63 +691,16 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
     socket?.emit('joinRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: localRole });
   };
 
+  useEffect(() => {
+    if (hasJoinedRoom) setShowRoomMenu(false);
+  }, [hasJoinedRoom]);
+
   return (
     <div 
       style={{ width: '100%', height: '100%', position: 'relative' }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* ROOM BLOCKING OVERLAY */}
-      {!hasJoinedRoom && (
-        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.85)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column' }}>
-          <div style={{ background: '#222', padding: '30px', borderRadius: '8px', border: '1px solid #444', textAlign: 'center', minWidth: '320px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)' }}>
-            <h2 style={{ color: '#fff', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-              {userRole === 'WASDAL' ? 'MENU BUAT ROOM (WASDAL)' : 'BERGABUNG KE ROOM'}
-            </h2>
-            
-            {(!isRoomActive && userRole !== 'WASDAL') ? (
-              <div style={{ padding: '20px', background: '#333', borderRadius: '8px', border: '1px solid #555' }}>
-                <p style={{ color: '#fbbf24', margin: 0, fontWeight: 'bold' }}>Menunggu WASDAL membuat Room...</p>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
-                  <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>KODE ROOM</label>
-                  <input type="text" placeholder="Masukkan Kode..." value={roomCodeInput} onChange={e => setRoomCodeInput(e.target.value)} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', letterSpacing: '2px', textAlign: 'center' }} />
-                </div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
-                  <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PASSWORD</label>
-                  <input type="password" placeholder="Masukkan Sandi..." value={roomPasswordInput} onChange={e => setRoomPasswordInput(e.target.value)} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', textAlign: 'center' }} />
-                </div>
-
-                {userRole !== 'WASDAL' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
-                    <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PILIH PERAN</label>
-                    <select value={userRole === 'BLUE_FORCE' || userRole === 'RED_FORCE' ? userRole : 'BLUE_FORCE'} onChange={e => {
-                        window.dispatchEvent(new CustomEvent('updateRole', { detail: e.target.value }));
-                    }} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', textAlign: 'center' }}>
-                      <option value="BLUE_FORCE">BLUE FORCE (Kubu Biru)</option>
-                      <option value="RED_FORCE">RED FORCE (Kubu Merah)</option>
-                    </select>
-                  </div>
-                )}
-
-                {roomErrorMsg && <p style={{ color: '#ef4444', fontSize: '0.8rem', margin: 0, padding: '5px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '4px' }}>{roomErrorMsg}</p>}
-                
-                {userRole === 'WASDAL' ? (
-                  <button onClick={handleCreateRoom} style={{ padding: '12px', background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
-                    BUAT & MASUK ROOM
-                  </button>
-                ) : (
-                  <button onClick={handleJoinRoom} style={{ padding: '12px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
-                    GABUNG ROOM
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* ROOM BLOCKING OVERLAY REMOVED */}
       <Map
         ref={mapRef}
         initialViewState={{
@@ -706,41 +710,138 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
         }}
         mapStyle={MAP_STYLE as any}
         style={{ width: '100%', height: '100%' }}
+        onMouseDown={(e) => {
+          if (drawingMode && currentDrawType === 'PENCIL') {
+            setIsDrawing(true);
+            setActiveDrawing([[e.lngLat.lng, e.lngLat.lat]]);
+          } else if (drawingMode && currentDrawType === 'CIRCLE') {
+            setIsDrawing(true);
+            setActiveDrawing([[e.lngLat.lng, e.lngLat.lat], [e.lngLat.lng, e.lngLat.lat]]);
+          }
+        }}
+        onMouseMove={(e) => {
+          if (drawingMode && isDrawing && currentDrawType === 'PENCIL') {
+            setActiveDrawing(prev => [...prev, [e.lngLat.lng, e.lngLat.lat]]);
+          } else if (drawingMode && isDrawing && currentDrawType === 'CIRCLE') {
+            setActiveDrawing(prev => [prev[0], [e.lngLat.lng, e.lngLat.lat]]);
+          }
+        }}
+        onMouseUp={() => {
+          if (drawingMode && isDrawing && currentDrawType === 'PENCIL') {
+            setIsDrawing(false);
+            if (activeDrawing.length > 1) {
+              setDrawings(prev => [...prev, { type: 'PENCIL', color: currentDrawColor, size: currentDrawSize, coordinates: activeDrawing }]);
+            }
+            setActiveDrawing([]);
+          } else if (drawingMode && isDrawing && currentDrawType === 'CIRCLE') {
+            setIsDrawing(false);
+            if (activeDrawing.length === 2 && (activeDrawing[0][0] !== activeDrawing[1][0] || activeDrawing[0][1] !== activeDrawing[1][1])) {
+              setDrawings(prev => [...prev, { type: 'CIRCLE', color: currentDrawColor, size: currentDrawSize, coordinates: activeDrawing }]);
+            }
+            setActiveDrawing([]);
+          }
+        }}
         onClick={(e) => {
           if (checkpointMenu) setCheckpointMenu(null);
           if (unitContextMenu) setUnitContextMenu(null);
-          mapClickHandlerRef.current(e);
+          if (drawingMode) {
+            if (currentDrawType === 'LINE') {
+              setActiveDrawing(prev => [...prev, [e.lngLat.lng, e.lngLat.lat]]);
+            } else if (currentDrawType === 'TEXT') {
+              if (currentDrawText.trim()) {
+                setDrawings(prev => [...prev, { type: 'TEXT', color: currentDrawColor, size: currentDrawSize, text: currentDrawText, coordinates: [[e.lngLat.lng, e.lngLat.lat]] }]);
+              } else {
+                alert("Masukkan teks terlebih dahulu di menu kiri!");
+              }
+            }
+          } else {
+            mapClickHandlerRef.current(e);
+          }
         }}
         onContextMenu={(e) => {
           if (e.originalEvent) e.originalEvent.preventDefault();
           if (checkpointMenu) setCheckpointMenu(null);
           if (unitContextMenu) setUnitContextMenu(null);
+          if (drawingMode && currentDrawType === 'LINE' && activeDrawing.length > 0) {
+            setDrawings(prev => [...prev, { type: 'LINE', color: currentDrawColor, size: currentDrawSize, coordinates: activeDrawing }]);
+            setActiveDrawing([]);
+          }
         }}
         onMove={(e) => setCurrentZoom(e.viewState.zoom)}
         doubleClickZoom={false}
-        cursor={(deployMode && isPlacingNewUnit) ? 'crosshair' : (!deployMode && selectedUnitId ? 'crosshair' : 'grab')}
+        dragPan={!(drawingMode && (currentDrawType === 'PENCIL' || currentDrawType === 'CIRCLE'))}
+        cursor={drawingMode ? 'crosshair' : ((deployMode && isPlacingNewUnit) ? 'crosshair' : (!deployMode && selectedUnitId ? 'crosshair' : 'grab'))}
       >
         <NavigationControl position="bottom-left" />
 
         {/* Room Controls Portal */}
         {roomPortalTarget && createPortal(
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <span style={{ color: hasJoinedRoom ? '#22c55e' : '#ef4444', fontWeight: 'bold', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: hasJoinedRoom ? '#22c55e' : '#ef4444' }}></div>
-              {hasJoinedRoom ? 'ROOM AKTIF' : 'OFFLINE'}
-            </span>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <div 
+              style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', background: 'rgba(0,0,0,0.5)', padding: '5px 10px', borderRadius: '4px', border: '1px solid #444' }}
+              onClick={() => setShowRoomMenu(!showRoomMenu)}
+            >
+              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: hasJoinedRoom ? '#22c55e' : '#ef4444' }}></div>
+              <span style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                {hasJoinedRoom ? 'ROOM AKTIF' : 'ROOM OFFLINE'}
+              </span>
+            </div>
+            
+            {showRoomMenu && (
+              <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '10px', background: '#222', padding: '20px', borderRadius: '8px', border: '1px solid #444', textAlign: 'center', minWidth: '300px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)', zIndex: 10000 }}>
+                <h3 style={{ color: '#fff', margin: '0 0 15px 0', fontSize: '1.1rem' }}>
+                  {userRole === 'WASDAL' ? 'BUAT / MASUK ROOM' : 'GABUNG ROOM'}
+                </h3>
+                
+                {(!isRoomActive && userRole !== 'WASDAL') ? (
+                  <div style={{ padding: '15px', background: '#333', borderRadius: '4px', border: '1px solid #555' }}>
+                    <p style={{ color: '#fbbf24', margin: 0, fontSize: '0.9rem' }}>Menunggu WASDAL membuat Room...</p>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
+                      <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>KODE ROOM</label>
+                      <input type="text" placeholder="Kode..." value={roomCodeInput} onChange={e => setRoomCodeInput(e.target.value)} style={{ padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', textAlign: 'center' }} />
+                    </div>
+                    
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
+                      <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PASSWORD</label>
+                      <input type="password" placeholder="Sandi..." value={roomPasswordInput} onChange={e => setRoomPasswordInput(e.target.value)} style={{ padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', textAlign: 'center' }} />
+                    </div>
+
+                    {roomErrorMsg && <p style={{ color: '#ef4444', fontSize: '0.8rem', margin: 0 }}>{roomErrorMsg}</p>}
+                    
+                    {userRole === 'WASDAL' ? (
+                      <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                        <button onClick={handleCreateRoom} style={{ flex: 1, padding: '10px', background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                          BUAT ROOM
+                        </button>
+                        <button onClick={handleJoinRoom} style={{ flex: 1, padding: '10px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                          MASUK ROOM
+                        </button>
+                      </div>
+                    ) : (
+                      <button onClick={handleJoinRoom} style={{ padding: '10px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
+                        GABUNG ROOM
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             {hasJoinedRoom && userRole === 'WASDAL' && (
               <span style={{ background: '#333', padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', border: '1px solid #555', color: '#ccc' }}>
-                KODE ROOM: <strong style={{ color: '#fff' }}>{roomCodeInput || '***'}</strong>
+                KODE: <strong style={{ color: '#fff' }}>{roomCodeInput || '***'}</strong>
               </span>
             )}
             {hasJoinedRoom && roomUsers.length > 0 && (
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center', background: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem' }}>
-                <span style={{ color: '#ccc' }}>{roomUsers.length} Terhubung:</span>
+                <span style={{ color: '#ccc' }}>{roomUsers.length} Users:</span>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   {roomUsers.map((u, i) => (
-                    <span key={i} style={{ color: u.role === 'BLUE_FORCE' ? '#60a5fa' : u.role === 'RED_FORCE' ? '#f87171' : '#fbbf24' }}>
-                      {u.username}({u.role === 'BLUE_FORCE' ? 'blue force' : u.role === 'RED_FORCE' ? 'red force' : 'wasdal'})
+                    <span key={i} style={{ color: u.role === 'BLUE_FORCE' ? '#60a5fa' : u.role === 'RED_FORCE' ? '#f87171' : '#fbbf24' }} title={u.role}>
+                      {u.username}
                     </span>
                   ))}
                 </div>
@@ -1197,6 +1298,53 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
           </Marker>
         )}
         
+        {/* Draw Drawings */}
+        {drawings.map((d, i) => {
+          if (d.type === 'PENCIL' || d.type === 'LINE') {
+            return (
+              <Source key={`draw-${i}`} id={`source-draw-${i}`} type="geojson" data={{
+                type: 'Feature', geometry: { type: 'LineString', coordinates: d.coordinates }, properties: {}
+              } as any}>
+                <Layer id={`layer-draw-${i}`} type="line" paint={{ 'line-color': d.color, 'line-width': d.size || 3 }} layout={{ 'line-cap': 'round', 'line-join': 'round' }} />
+              </Source>
+            );
+          } else if (d.type === 'CIRCLE') {
+            const radius = getDistanceMeters(d.coordinates[0][0], d.coordinates[0][1], d.coordinates[1][0], d.coordinates[1][1]);
+            const circlePoly = generateCirclePolygon(d.coordinates[0][0], d.coordinates[0][1], radius);
+            return (
+              <Source key={`draw-${i}`} id={`source-draw-${i}`} type="geojson" data={{
+                type: 'Feature', geometry: { type: 'Polygon', coordinates: circlePoly }, properties: {}
+              } as any}>
+                <Layer id={`layer-draw-fill-${i}`} type="fill" paint={{ 'fill-color': d.color, 'fill-opacity': 0.2 }} />
+                <Layer id={`layer-draw-line-${i}`} type="line" paint={{ 'line-color': d.color, 'line-width': d.size || 3 }} />
+              </Source>
+            );
+          } else if (d.type === 'TEXT') {
+            return (
+              <Marker key={`draw-${i}`} longitude={d.coordinates[0][0]} latitude={d.coordinates[0][1]}>
+                <div style={{ color: d.color, fontSize: `${d.size || 14}px`, fontWeight: 'bold', textShadow: '1px 1px 2px black', whiteSpace: 'nowrap' }}>
+                  {d.text}
+                </div>
+              </Marker>
+            );
+          }
+          return null;
+        })}
+
+        {/* Active Drawing */}
+        {drawingMode && activeDrawing.length > 1 && currentDrawType !== 'TEXT' && (
+          <Source id="source-active-drawing" type="geojson" data={{
+            type: 'Feature', 
+            geometry: currentDrawType === 'CIRCLE'
+              ? { type: 'Polygon', coordinates: generateCirclePolygon(activeDrawing[0][0], activeDrawing[0][1], getDistanceMeters(activeDrawing[0][0], activeDrawing[0][1], activeDrawing[1][0], activeDrawing[1][1])) }
+              : { type: 'LineString', coordinates: activeDrawing }, 
+            properties: {}
+          } as any}>
+            <Layer id="layer-active-draw-line" type="line" paint={{ 'line-color': currentDrawColor, 'line-width': currentDrawSize, 'line-dasharray': currentDrawType === 'LINE' ? [2, 2] : undefined }} layout={{ 'line-cap': 'round', 'line-join': 'round' }} />
+            {currentDrawType === 'CIRCLE' && <Layer id="layer-active-draw-fill" type="fill" paint={{ 'fill-color': currentDrawColor, 'fill-opacity': 0.2 }} />}
+          </Source>
+        )}
+        
         {visibleUnits.map((unit) => (
           <Marker 
             key={unit.id} 
@@ -1293,32 +1441,100 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
         }}>
           <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '10px', marginBottom: '10px' }}>
             <strong>KENDALI OPERASI</strong>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '5px' }}>
               <button 
-                onClick={() => { setDeployMode(false); setScenarioMode(false); }}
-                style={{ flex: 1, padding: '8px', background: (!deployMode && !scenarioMode) ? 'var(--primary-green)' : '#333', color: (!deployMode && !scenarioMode) ? '#000' : '#fff', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold' }}
+                onClick={() => { setDeployMode(false); setScenarioMode(false); setDrawingMode(false); }}
+                style={{ padding: '8px', background: (!deployMode && !scenarioMode && !drawingMode) ? 'var(--primary-green)' : '#333', color: (!deployMode && !scenarioMode && !drawingMode) ? '#000' : '#fff', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.8rem' }}
               >
                 RUTE
               </button>
-              {(userRole === 'WASDAL' || userRole === 'BLUE_FORCE' || userRole === 'RED_FORCE') && (
-                <button 
-                  onClick={() => { setDeployMode(true); setScenarioMode(false); setSelectedUnitId(null); setDraftWaypoints([]); }}
-                  style={{ flex: 1, padding: '8px', background: deployMode ? 'var(--primary-green)' : '#333', color: deployMode ? '#000' : '#fff', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold' }}
-                >
-                  DEPLOY
-                </button>
-              )}
-                <button 
-                  onClick={() => { setScenarioMode(true); setDeployMode(false); setSelectedUnitId(null); setDraftWaypoints([]); }}
-                  style={{ flex: 1, padding: '8px', background: scenarioMode ? 'var(--primary-green)' : '#333', color: scenarioMode ? '#000' : '#fff', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold' }}
-                >
-                  📁 PROYEK / SKENARIO
-                </button>
-
+              <button 
+                onClick={() => { setDeployMode(true); setScenarioMode(false); setDrawingMode(false); setSelectedUnitId(null); setDraftWaypoints([]); }}
+                style={{ padding: '8px', background: deployMode ? 'var(--primary-green)' : '#333', color: deployMode ? '#000' : '#fff', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.8rem' }}
+              >
+                DEPLOY
+              </button>
+              <button 
+                onClick={() => { setDrawingMode(true); setDeployMode(false); setScenarioMode(false); setSelectedUnitId(null); setDraftWaypoints([]); }}
+                style={{ padding: '8px', background: drawingMode ? 'var(--primary-green)' : '#333', color: drawingMode ? '#000' : '#fff', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.8rem' }}
+              >
+                GAMBAR
+              </button>
+              <button 
+                onClick={() => { setScenarioMode(true); setDeployMode(false); setDrawingMode(false); setSelectedUnitId(null); setDraftWaypoints([]); }}
+                style={{ padding: '8px', background: scenarioMode ? 'var(--primary-green)' : '#333', color: scenarioMode ? '#000' : '#fff', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.8rem' }}
+              >
+                📁 PROYEK
+              </button>
             </div>
           </div>
 
-          {deployMode ? (
+          {drawingMode ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <strong style={{ fontSize: '0.8rem', color: '#fbbf24' }}>MODE GAMBAR TIKTIS</strong>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px' }}>
+                <button onClick={() => { setCurrentDrawType('PENCIL'); setCurrentDrawSize(4); }} style={{ padding: '6px', background: currentDrawType === 'PENCIL' ? '#3b82f6' : '#333', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 'bold' }}>PENSIL</button>
+                <button onClick={() => { setCurrentDrawType('LINE'); setCurrentDrawSize(4); }} style={{ padding: '6px', background: currentDrawType === 'LINE' ? '#3b82f6' : '#333', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 'bold' }}>GARIS</button>
+                <button onClick={() => { setCurrentDrawType('CIRCLE'); setCurrentDrawSize(4); }} style={{ padding: '6px', background: currentDrawType === 'CIRCLE' ? '#3b82f6' : '#333', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 'bold' }}>LINGKARAN</button>
+                <button onClick={() => { setCurrentDrawType('TEXT'); setCurrentDrawSize(16); }} style={{ padding: '6px', background: currentDrawType === 'TEXT' ? '#3b82f6' : '#333', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 'bold' }}>TEKS</button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                <label style={{ fontSize: '0.75rem', color: '#aaa', fontWeight: 'bold' }}>WARNA:</label>
+                <input 
+                  type="color" 
+                  value={currentDrawColor} 
+                  onChange={(e) => setCurrentDrawColor(e.target.value)} 
+                  style={{ width: '100%', height: '36px', padding: '0', border: 'none', borderRadius: '4px', cursor: 'pointer', background: 'transparent' }} 
+                />
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                <label style={{ fontSize: '0.75rem', color: '#aaa', fontWeight: 'bold' }}>UKURAN / KETEBALAN:</label>
+                <input type="range" min="2" max="48" value={currentDrawSize} onChange={e => setCurrentDrawSize(parseInt(e.target.value))} />
+                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>{currentDrawSize}px</div>
+              </div>
+
+              {currentDrawType === 'TEXT' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                  <label style={{ fontSize: '0.75rem', color: '#aaa', fontWeight: 'bold' }}>TEKS:</label>
+                  <input type="text" value={currentDrawText} onChange={e => setCurrentDrawText(e.target.value)} placeholder="Ketik teks..." style={{ padding: '6px', borderRadius: '4px', border: '1px solid #555', background: '#222', color: 'white' }} />
+                </div>
+              )}
+
+              <div style={{ fontSize: '0.75rem', color: '#aaa', lineHeight: '1.4', background: '#222', padding: '8px', borderRadius: '4px', border: '1px solid #444' }}>
+                {currentDrawType === 'PENCIL' && <span><strong>Pensil:</strong> Klik & tahan (drag) di peta untuk menggambar bebas.</span>}
+                {currentDrawType === 'LINE' && <span><strong>Garis:</strong> Klik di peta untuk titik garis, klik Kanan untuk selesai.</span>}
+                {currentDrawType === 'CIRCLE' && <span><strong>Lingkaran:</strong> Klik & tahan dari tengah lingkaran, tarik untuk mengatur ukuran, lalu lepas.</span>}
+                {currentDrawType === 'TEXT' && <span><strong>Teks:</strong> Ketik teks di atas, lalu klik di peta untuk meletakkan teks.</span>}
+              </div>
+
+              {currentDrawType === 'LINE' && activeDrawing.length > 0 && (
+                <div style={{ display: 'flex', gap: '5px' }}>
+                  <button onClick={() => setActiveDrawing([])} style={{ flex: 1, padding: '6px', background: '#ef4444', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem' }}>BATALKAN</button>
+                  <button onClick={() => { setDrawings([...drawings, { type: currentDrawType, color: currentDrawColor, size: currentDrawSize, coordinates: activeDrawing }]); setActiveDrawing([]); }} style={{ flex: 1, padding: '6px', background: '#22c55e', color: 'black', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem' }}>SELESAI</button>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '5px', marginTop: '10px' }}>
+                <button 
+                  onClick={() => setDrawings(prev => prev.slice(0, -1))} 
+                  disabled={drawings.length === 0}
+                  style={{ flex: 1, padding: '8px', background: 'transparent', color: drawings.length === 0 ? '#555' : '#fbbf24', border: `1px solid ${drawings.length === 0 ? '#555' : '#fbbf24'}`, borderRadius: '4px', cursor: drawings.length === 0 ? 'not-allowed' : 'pointer', fontWeight: 'bold', fontSize: '0.75rem' }}
+                >
+                  ↩ UNDO (Hapus Terakhir)
+                </button>
+                <button 
+                  onClick={() => { if(window.confirm('Apakah Anda yakin ingin menghapus SEMUA gambar?')) setDrawings([]) }} 
+                  disabled={drawings.length === 0}
+                  style={{ flex: 1, padding: '8px', background: 'transparent', color: drawings.length === 0 ? '#555' : '#ef4444', border: `1px solid ${drawings.length === 0 ? '#555' : '#ef4444'}`, borderRadius: '4px', cursor: drawings.length === 0 ? 'not-allowed' : 'pointer', fontWeight: 'bold', fontSize: '0.75rem' }}
+                >
+                  🗑 HAPUS SEMUA
+                </button>
+              </div>
+            </div>
+          ) : deployMode ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
               <strong style={{ fontSize: '0.8rem', marginBottom: '5px' }}>TAMBAH PASUKAN</strong>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>

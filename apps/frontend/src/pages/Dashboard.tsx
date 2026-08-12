@@ -41,7 +41,7 @@ export default function Dashboard() {
           <span className="badge">EXERCISE DIRECTOR</span>
         </div>
         <div className="header-right">
-          <div id="room-controls-portal" style={{ marginRight: '15px' }}></div>
+          <div id="room-controls-portal" style={{ marginRight: '15px', position: 'relative' }}></div>
           <div className="status-item">
             <span className="status-label">USER ROLE</span>
             <span className={`status-value ${userRole === 'BLUE_FORCE' ? 'blue' : userRole === 'RED_FORCE' ? 'red' : 'green'}`}>
@@ -86,7 +86,6 @@ export default function Dashboard() {
           <div className="panel map-preview-panel" ref={mapContainerRef}>
             <div className="panel-header">
               <div className="header-controls">
-                <div id="room-controls-portal"></div>
                 <div id="sim-controls-portal"></div>
             
                 <div className="user-profile">
