@@ -226,13 +226,11 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
 
   // Portal Targets
   const [leftPortalTarget, setLeftPortalTarget] = useState<HTMLElement | null>(null);
-  const [roomPortalTarget, setRoomPortalTarget] = useState<HTMLElement | null>(null);
   const [simPortalTarget, setSimPortalTarget] = useState<HTMLElement | null>(null);
   const [showRoomMenu, setShowRoomMenu] = useState<boolean>(false);
 
   useEffect(() => {
     setLeftPortalTarget(document.getElementById('left-panel-controls'));
-    setRoomPortalTarget(document.getElementById('room-controls-portal'));
     setSimPortalTarget(document.getElementById('sim-controls-portal'));
   }, []);
 
@@ -680,13 +678,24 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
     };
   }, [activeLasers, units]);
 
+  const syncOfflineUnits = () => {
+    Object.values(units).forEach(u => {
+      socket?.emit('spawnUnit', u);
+      if (u.waypoints && u.waypoints.length > 0) {
+        socket?.emit('updateUnitRoute', { unitId: u.id, waypoints: u.waypoints });
+      }
+    });
+  };
+
   const handleCreateRoom = () => {
     if (!roomCodeInput || !roomPasswordInput) return setRoomErrorMsg('Kode dan Password harus diisi');
+    syncOfflineUnits();
     socket?.emit('createRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole });
   };
 
   const handleJoinRoom = () => {
     if (!roomCodeInput || !roomPasswordInput) return setRoomErrorMsg('Kode dan Password harus diisi');
+    syncOfflineUnits();
     const localRole = userRole === 'WASDAL' ? 'BLUE_FORCE' : userRole;
     socket?.emit('joinRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: localRole });
   };
@@ -700,57 +709,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
       style={{ width: '100%', height: '100%', position: 'relative' }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* COMPACT ROOM JOIN PANEL */}
-      {!hasJoinedRoom && (
-        <div style={{ position: 'absolute', top: '10px', right: '10px', zIndex: 9999, display: 'flex', flexDirection: 'column', pointerEvents: 'auto' }}>
-          <div style={{ background: 'rgba(20,20,20,0.95)', padding: '15px', borderRadius: '8px', border: '1px solid #444', minWidth: '250px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)', backdropFilter: 'blur(5px)' }}>
-            <h3 style={{ color: '#fff', marginTop: 0, marginBottom: '10px', fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              {userRole === 'WASDAL' ? 'BUAT ROOM (WASDAL)' : 'OFFLINE - MASUK ROOM'}
-            </h3>
-            
-            {(!isRoomActive && userRole !== 'WASDAL') ? (
-              <div style={{ padding: '10px', background: '#333', borderRadius: '4px', border: '1px solid #555' }}>
-                <p style={{ color: '#fbbf24', margin: 0, fontWeight: 'bold', fontSize: '0.75rem', textAlign: 'center' }}>Menunggu WASDAL membuat Room...</p>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input type="text" placeholder="Kode" value={roomCodeInput} onChange={e => setRoomCodeInput(e.target.value)} style={{ flex: 1, padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '0.8rem', textAlign: 'center' }} />
-                  <input type="password" placeholder="Sandi" value={roomPasswordInput} onChange={e => setRoomPasswordInput(e.target.value)} style={{ flex: 1, padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '0.8rem', textAlign: 'center' }} />
-                </div>
-
-                {userRole !== 'WASDAL' && (
-                  <select value={userRole === 'BLUE_FORCE' || userRole === 'RED_FORCE' ? userRole : 'BLUE_FORCE'} onChange={e => {
-                      window.dispatchEvent(new CustomEvent('updateRole', { detail: e.target.value }));
-                  }} style={{ padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '0.8rem', textAlign: 'center' }}>
-                    <option value="BLUE_FORCE">BLUE FORCE</option>
-                    <option value="RED_FORCE">RED FORCE</option>
-                  </select>
-                )}
-
-                {roomErrorMsg && <p style={{ color: '#ef4444', fontSize: '0.75rem', margin: 0, padding: '4px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '4px', textAlign: 'center' }}>{roomErrorMsg}</p>}
-                
-                <button onClick={() => {
-                  // Sync offline units before joining
-                  Object.values(units).forEach(u => {
-                    socket?.emit('spawnUnit', u);
-                    if (u.waypoints && u.waypoints.length > 0) {
-                      socket?.emit('updateUnitRoute', { unitId: u.id, waypoints: u.waypoints });
-                    }
-                  });
-                  if (userRole === 'WASDAL') {
-                    socket?.emit('createRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole });
-                  } else {
-                    socket?.emit('joinRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole });
-                  }
-                }} style={{ padding: '10px', background: userRole === 'WASDAL' ? '#3b82f6' : '#22c55e', color: userRole === 'WASDAL' ? '#fff' : '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>
-                  {userRole === 'WASDAL' ? 'BUAT & MASUK' : 'GABUNG ROOM'}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* DELETED ROOM JOIN PANEL */}
 
       <Map
         ref={mapRef}
@@ -825,85 +784,81 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
       >
         <NavigationControl position="bottom-left" />
 
-        {/* Room Controls Portal */}
-        {roomPortalTarget && createPortal(
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <div 
-              style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', background: 'rgba(0,0,0,0.5)', padding: '5px 10px', borderRadius: '4px', border: '1px solid #444' }}
-              onClick={() => setShowRoomMenu(!showRoomMenu)}
-            >
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: hasJoinedRoom ? '#22c55e' : '#ef4444' }}></div>
-              <span style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.85rem' }}>
-                {hasJoinedRoom ? 'ROOM AKTIF' : 'ROOM OFFLINE'}
-              </span>
-            </div>
-            
-            {showRoomMenu && (
-              <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '10px', background: '#222', padding: '20px', borderRadius: '8px', border: '1px solid #444', textAlign: 'center', minWidth: '300px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)', zIndex: 10000 }}>
-                <h3 style={{ color: '#fff', margin: '0 0 15px 0', fontSize: '1.1rem' }}>
-                  {userRole === 'WASDAL' ? 'BUAT / MASUK ROOM' : 'GABUNG ROOM'}
-                </h3>
-                
-                {(!isRoomActive && userRole !== 'WASDAL') ? (
-                  <div style={{ padding: '15px', background: '#333', borderRadius: '4px', border: '1px solid #555' }}>
-                    <p style={{ color: '#fbbf24', margin: 0, fontSize: '0.9rem' }}>Menunggu WASDAL membuat Room...</p>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
-                      <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>KODE ROOM</label>
-                      <input type="text" placeholder="Kode..." value={roomCodeInput} onChange={e => setRoomCodeInput(e.target.value)} style={{ padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', textAlign: 'center' }} />
-                    </div>
-                    
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
-                      <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PASSWORD</label>
-                      <input type="password" placeholder="Sandi..." value={roomPasswordInput} onChange={e => setRoomPasswordInput(e.target.value)} style={{ padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', textAlign: 'center' }} />
-                    </div>
-
-                    {roomErrorMsg && <p style={{ color: '#ef4444', fontSize: '0.8rem', margin: 0 }}>{roomErrorMsg}</p>}
-                    
-                    {userRole === 'WASDAL' ? (
-                      <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-                        <button onClick={handleCreateRoom} style={{ flex: 1, padding: '10px', background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>
-                          BUAT ROOM
-                        </button>
-                        <button onClick={handleJoinRoom} style={{ flex: 1, padding: '10px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>
-                          MASUK ROOM
-                        </button>
-                      </div>
-                    ) : (
-                      <button onClick={handleJoinRoom} style={{ padding: '10px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
-                        GABUNG ROOM
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {hasJoinedRoom && userRole === 'WASDAL' && (
-              <span style={{ background: '#333', padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', border: '1px solid #555', color: '#ccc' }}>
-                KODE: <strong style={{ color: '#fff' }}>{roomCodeInput || '***'}</strong>
-              </span>
-            )}
-            {hasJoinedRoom && roomUsers.length > 0 && (
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', background: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem' }}>
-                <span style={{ color: '#ccc' }}>{roomUsers.length} Users:</span>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  {roomUsers.map((u, i) => (
-                    <span key={i} style={{ color: u.role === 'BLUE_FORCE' ? '#60a5fa' : u.role === 'RED_FORCE' ? '#f87171' : '#fbbf24' }} title={u.role}>
-                      {u.username}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>,
-          roomPortalTarget
-        )}
-
         {simPortalTarget ? createPortal(
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '15px' }}>
+              <div 
+                style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', background: 'rgba(0,0,0,0.5)', padding: '5px 10px', borderRadius: '4px', border: '1px solid #444' }}
+                onClick={() => setShowRoomMenu(!showRoomMenu)}
+              >
+                <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: hasJoinedRoom ? '#22c55e' : '#ef4444' }}></div>
+                <span style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                  {hasJoinedRoom ? 'ROOM AKTIF' : 'ROOM OFFLINE'}
+                </span>
+              </div>
+              
+              {showRoomMenu && (
+                <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '10px', background: '#222', padding: '20px', borderRadius: '8px', border: '1px solid #444', textAlign: 'center', minWidth: '300px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)', zIndex: 10000 }}>
+                  <h3 style={{ color: '#fff', margin: '0 0 15px 0', fontSize: '1.1rem' }}>
+                    {userRole === 'WASDAL' ? 'BUAT / MASUK ROOM' : 'GABUNG ROOM'}
+                  </h3>
+                  
+                  {(!isRoomActive && userRole !== 'WASDAL') ? (
+                    <div style={{ padding: '15px', background: '#333', borderRadius: '4px', border: '1px solid #555' }}>
+                      <p style={{ color: '#fbbf24', margin: 0, fontSize: '0.9rem' }}>Menunggu WASDAL membuat Room...</p>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
+                        <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>KODE ROOM</label>
+                        <input type="text" placeholder="Kode..." value={roomCodeInput} onChange={e => setRoomCodeInput(e.target.value)} style={{ padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', textAlign: 'center' }} />
+                      </div>
+                      
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
+                        <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PASSWORD</label>
+                        <input type="password" placeholder="Sandi..." value={roomPasswordInput} onChange={e => setRoomPasswordInput(e.target.value)} style={{ padding: '8px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', textAlign: 'center' }} />
+                      </div>
+
+                      {roomErrorMsg && <p style={{ color: '#ef4444', fontSize: '0.8rem', margin: 0 }}>{roomErrorMsg}</p>}
+                      
+                      {userRole === 'WASDAL' ? (
+                        <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                          <button onClick={handleCreateRoom} style={{ flex: 1, padding: '10px', background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                            BUAT ROOM
+                          </button>
+                          <button onClick={handleJoinRoom} style={{ flex: 1, padding: '10px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                            MASUK ROOM
+                          </button>
+                        </div>
+                      ) : (
+                        <button onClick={handleJoinRoom} style={{ padding: '10px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
+                          GABUNG ROOM
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {hasJoinedRoom && userRole === 'WASDAL' && (
+                <span style={{ background: '#333', padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', border: '1px solid #555', color: '#ccc' }}>
+                  KODE: <strong style={{ color: '#fff' }}>{roomCodeInput || '***'}</strong>
+                </span>
+              )}
+              {hasJoinedRoom && roomUsers.length > 0 && (
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', background: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem' }}>
+                  <span style={{ color: '#ccc' }}>{roomUsers.length} Users:</span>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    {roomUsers.map((u, i) => (
+                      <span key={i} style={{ color: u.role === 'BLUE_FORCE' ? '#60a5fa' : u.role === 'RED_FORCE' ? '#f87171' : '#fbbf24' }} title={u.role}>
+                        {u.username}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#fff', fontSize: '0.9rem', fontWeight: 'bold', background: 'rgba(0,0,0,0.5)', padding: '5px 10px', borderRadius: '4px', position: 'relative' }}>
               <Clock size={14} color="#fbbf24" style={{ cursor: 'pointer' }} onClick={() => setIsEditingTime(!isEditingTime)} title="Ubah Waktu Custom" />
               {formatMilitaryDate(simulationTime)}
