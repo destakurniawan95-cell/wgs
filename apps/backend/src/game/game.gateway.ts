@@ -290,10 +290,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.server.emit('connectionsUpdated', this.connectedClients);
     client.emit('roomStatus', { isActive: activeRoom.isActive });
     client.emit('roomUsersUpdated', roomUsers);
-    client.emit('syncState', Object.values(this.units));
-    client.emit('syncTime', this.simulationTime);
-    client.emit('phaseUpdated', this.gamePhase);
-    client.emit('timeControlUpdated', { state: this.simulationState, speed: this.simulationSpeed, autoEngage: this.autoEngage });
+    // Do NOT send game state until they join the room
   }
 
   handleDisconnect(client: Socket) {
@@ -760,7 +757,14 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     
     this.server.emit('roomStatus', { isActive: true });
     this.server.emit('roomUsersUpdated', roomUsers);
+    client.join('gameRoom');
     client.emit('joinRoomResult', { success: true });
+    
+    // Send initial state upon joining
+    client.emit('syncState', Object.values(this.units));
+    client.emit('syncTime', this.simulationTime);
+    client.emit('phaseUpdated', this.gamePhase);
+    client.emit('timeControlUpdated', { state: this.simulationState, speed: this.simulationSpeed, autoEngage: this.autoEngage });
   }
 
   @SubscribeMessage('joinRoom')
@@ -771,8 +775,15 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
       roomUsers = roomUsers.filter(u => u.socketId !== client.id);
       roomUsers.push({ socketId: client.id, username: payload.username, role: payload.role });
       
+      client.join('gameRoom');
       client.emit('joinRoomResult', { success: true });
       this.server.emit('roomUsersUpdated', roomUsers);
+
+      // Send initial state upon joining
+      client.emit('syncState', Object.values(this.units));
+      client.emit('syncTime', this.simulationTime);
+      client.emit('phaseUpdated', this.gamePhase);
+      client.emit('timeControlUpdated', { state: this.simulationState, speed: this.simulationSpeed, autoEngage: this.autoEngage });
     } else {
       client.emit('joinRoomResult', { success: false, message: 'Kode atau Password salah, atau Room belum dibuat.' });
     }

@@ -700,7 +700,59 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
       style={{ width: '100%', height: '100%', position: 'relative' }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* ROOM BLOCKING OVERLAY REMOVED */}
+      {/* ROOM JOIN PANEL */}
+      {!hasJoinedRoom && (
+        <div style={{ position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pointerEvents: 'none' }}>
+          <div style={{ background: 'rgba(20,20,20,0.95)', padding: '20px', borderRadius: '8px', border: '1px solid #444', textAlign: 'center', minWidth: '320px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)', pointerEvents: 'auto', backdropFilter: 'blur(5px)' }}>
+            <h2 style={{ color: '#fff', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+              {userRole === 'WASDAL' ? 'MENU BUAT ROOM (WASDAL)' : 'BERGABUNG KE ROOM'}
+            </h2>
+            
+            {(!isRoomActive && userRole !== 'WASDAL') ? (
+              <div style={{ padding: '20px', background: '#333', borderRadius: '8px', border: '1px solid #555' }}>
+                <p style={{ color: '#fbbf24', margin: 0, fontWeight: 'bold' }}>Menunggu WASDAL membuat Room...</p>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
+                  <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>KODE ROOM</label>
+                  <input type="text" placeholder="Masukkan Kode..." value={roomCodeInput} onChange={e => setRoomCodeInput(e.target.value)} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', letterSpacing: '2px', textAlign: 'center' }} />
+                </div>
+                
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
+                  <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PASSWORD</label>
+                  <input type="password" placeholder="Masukkan Sandi..." value={roomPasswordInput} onChange={e => setRoomPasswordInput(e.target.value)} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', textAlign: 'center' }} />
+                </div>
+
+                {userRole !== 'WASDAL' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'left' }}>
+                    <label style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: 'bold' }}>PILIH PERAN</label>
+                    <select value={userRole === 'BLUE_FORCE' || userRole === 'RED_FORCE' ? userRole : 'BLUE_FORCE'} onChange={e => {
+                        window.dispatchEvent(new CustomEvent('updateRole', { detail: e.target.value }));
+                    }} style={{ padding: '12px', background: '#111', color: '#fff', border: '1px solid #555', borderRadius: '4px', fontSize: '1rem', textAlign: 'center' }}>
+                      <option value="BLUE_FORCE">BLUE FORCE (Kubu Biru)</option>
+                      <option value="RED_FORCE">RED FORCE (Kubu Merah)</option>
+                    </select>
+                  </div>
+                )}
+
+                {roomErrorMsg && <p style={{ color: '#ef4444', fontSize: '0.8rem', margin: 0, padding: '5px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '4px' }}>{roomErrorMsg}</p>}
+                
+                {userRole === 'WASDAL' ? (
+                  <button onClick={() => socket?.emit('createRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole })} style={{ padding: '12px', background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
+                    BUAT & MASUK ROOM
+                  </button>
+                ) : (
+                  <button onClick={() => socket?.emit('joinRoom', { code: roomCodeInput, password: roomPasswordInput, username, role: userRole })} style={{ padding: '12px', background: '#22c55e', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
+                    GABUNG ROOM
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <Map
         ref={mapRef}
         initialViewState={{
@@ -1264,10 +1316,30 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
           <Marker longitude={unitContextMenu.lng} latitude={unitContextMenu.lat} anchor="bottom">
             <div style={{ background: 'rgba(20, 20, 20, 0.95)', padding: '10px', borderRadius: '8px', border: '1px solid #ef4444', display: 'flex', flexDirection: 'column', gap: '5px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)', zIndex: 1000, marginBottom: '20px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '5px' }}>
+                <label style={{ color: 'white', fontSize: '0.7rem' }}>Jenis Senjata:</label>
+                <select 
+                  defaultValue={units[unitContextMenu.unitId]?.weapon || 'NONE'}
+                  onChange={(e) => {
+                    const newWeapon = e.target.value;
+                    let newRange = 0;
+                    if (newWeapon === 'LIGHT') newRange = 300;
+                    else if (newWeapon === 'MEDIUM') newRange = 1000;
+                    else if (newWeapon === 'HEAVY') newRange = 2500;
+                    socket?.emit('updateUnitWeapon', { unitId: unitContextMenu.unitId, weapon: newWeapon, range: newRange });
+                  }}
+                  style={{ padding: '4px', borderRadius: '4px', border: '1px solid #555', background: '#333', color: 'white', fontSize: '0.8rem', marginBottom: '5px' }}
+                >
+                  <option value="LIGHT">Senjata Ringan (300m)</option>
+                  <option value="MEDIUM">Senjata Sedang (1000m)</option>
+                  <option value="HEAVY">Senjata Berat (2500m)</option>
+                  <option value="NONE">Tanpa Senjata</option>
+                </select>
+
                 <label style={{ color: 'white', fontSize: '0.7rem' }}>Radius Senjata (m):</label>
                 <input 
                   type="number" 
-                  defaultValue={units[unitContextMenu.unitId]?.weaponRange ?? (units[unitContextMenu.unitId]?.weapon === 'CANNON' ? 1500 : units[unitContextMenu.unitId]?.weapon === 'RIFLE' ? 300 : 0)}
+                  key={`range-${units[unitContextMenu.unitId]?.weapon}-${units[unitContextMenu.unitId]?.weaponRange}`} // Force re-render when weapon/range changes from server
+                  defaultValue={units[unitContextMenu.unitId]?.weaponRange ?? (units[unitContextMenu.unitId]?.weapon === 'HEAVY' ? 2500 : units[unitContextMenu.unitId]?.weapon === 'MEDIUM' ? 1000 : units[unitContextMenu.unitId]?.weapon === 'LIGHT' ? 300 : 0)}
                   onBlur={(e) => {
                     const val = parseInt(e.target.value);
                     if (!isNaN(val)) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
@@ -1299,7 +1371,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
         )}
         
         {/* Draw Drawings */}
-        {drawings.map((d, i) => {
+        {hasJoinedRoom && drawings.map((d, i) => {
           if (d.type === 'PENCIL' || d.type === 'LINE') {
             return (
               <Source key={`draw-${i}`} id={`source-draw-${i}`} type="geojson" data={{
@@ -1345,7 +1417,8 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
           </Source>
         )}
         
-        {visibleUnits.map((unit) => (
+        {/* Draw Units */}
+        {hasJoinedRoom && visibleUnits.map((unit) => (
           <Marker 
             key={unit.id} 
             longitude={unit.lng} 
@@ -1422,7 +1495,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
               )}
               {unit.strength && (
                 <div style={{ fontSize: '10px', color: '#fbbf24', fontWeight: 'bold', textShadow: '1px 1px 2px black', textAlign: 'center' }}>
-                  {unit.strength} {unit.weapon && `(${unit.weapon === 'RIFLE' ? 'Senapan' : unit.weapon === 'CANNON' ? 'Kanon' : ''})`}
+                  {unit.strength} {unit.weapon && unit.weapon !== 'NONE' && `(${unit.weapon === 'LIGHT' ? 'S.Ringan' : unit.weapon === 'MEDIUM' ? 'S.Sedang' : unit.weapon === 'HEAVY' ? 'S.Berat' : ''})`}
                 </div>
               )}
             </div>
@@ -1574,9 +1647,10 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
               </select>
 
               <select value={spawnWeapon} onChange={e => setSpawnWeapon(e.target.value as any)} style={{ padding: '4px', background: '#222', color: 'white', border: '1px solid #444', borderRadius: '4px', fontSize: '0.8rem' }}>
-                <option value="RIFLE">Senjata: Senapan (Radius Default 300m)</option>
-                <option value="CANNON">Senjata: Kanon Tank (Radius Default 1.5km)</option>
-                <option value="NONE">Senjata: Tanpa Senjata</option>
+                <option value="LIGHT">Senjata Ringan (Radius Default 300m)</option>
+                <option value="MEDIUM">Senjata Sedang (Radius Default 1km)</option>
+                <option value="HEAVY">Senjata Berat (Radius Default 2.5km)</option>
+                <option value="NONE">Tanpa Senjata</option>
               </select>
 
               <input type="number" value={spawnWeaponRange} onChange={e => setSpawnWeaponRange(e.target.value)} placeholder="Radius Khusus (m) (Kosong=Default)" style={{ padding: '4px', background: '#222', color: 'white', border: '1px solid #444', borderRadius: '4px', fontSize: '0.8rem' }} />
@@ -1751,7 +1825,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                 )}
                 {selectedUnitId && units[selectedUnitId]?.weapon && (
                   <div style={{ color: '#ef4444', fontSize: '0.85rem', marginTop: '2px' }}>
-                    Senjata: {units[selectedUnitId].weapon === 'RIFLE' ? 'Senapan (300m)' : units[selectedUnitId].weapon === 'CANNON' ? 'Kanon Tank (3km)' : 'Tidak Ada'}
+                    Senjata: {units[selectedUnitId].weapon === 'LIGHT' ? 'Senjata Ringan (300m)' : units[selectedUnitId].weapon === 'MEDIUM' ? 'Senjata Sedang (1km)' : units[selectedUnitId].weapon === 'HEAVY' ? 'Senjata Berat (2.5km)' : 'Tidak Ada'}
                   </div>
                 )}
                 {selectedUnitId && units[selectedUnitId]?.hp !== undefined && units[selectedUnitId]?.maxHp !== undefined && (
