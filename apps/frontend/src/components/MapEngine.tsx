@@ -428,7 +428,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
   });
 
   const executeMovement = () => {
-    if (socket && selectedUnitId && draftWaypoints.length > 0) {
+    if (socket && selectedUnitId) {
       // Use standard lat/lng
       const waypointsToSend = draftWaypoints.map(wp => ({
         lat: wp.lat,
@@ -1882,7 +1882,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                 </div>
               )}
               
-              {draftWaypoints.length > 0 && (
+              {(draftWaypoints.length > 0 || selectedUnitId) && (
                 <div style={{ marginTop: '15px', display: 'flex', gap: '10px', flexDirection: 'column', background: 'rgba(0,0,0,0.5)', padding: '10px', borderRadius: '8px', border: '1px solid #3b82f6' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                     <label style={{ fontSize: '0.8rem', color: '#10b981', fontWeight: 'bold' }}>Nama Rute (Opsional):</label>
@@ -1957,9 +1957,9 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                       <button 
                         onClick={executeMovement}
                         style={{ flex: 1, background: '#22c55e', color: 'white', border: 'none', padding: '12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem', marginTop: '5px' }}
-                        title="Simpan sebagai rute utama (menimpa rute lama jika ada)"
+                        title={draftWaypoints.length > 0 ? "Simpan sebagai rute utama (menimpa rute lama jika ada)" : "Simpan pengaturan waktu untuk pasukan ini"}
                       >
-                        SIMPAN RUTE
+                        {draftWaypoints.length > 0 ? 'SIMPAN RUTE' : 'SIMPAN PENGATURAN'}
                       </button>
                     )}
                     {((units[selectedUnitId!]?.waypoints?.length || units[selectedUnitId!]?.routeQueue?.length) && isAppendingRoute) ? (
