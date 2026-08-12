@@ -1246,7 +1246,13 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
             anchor="bottom"
             offset={[0, -10]}
           >
-            <div style={{ background: 'rgba(20, 20, 20, 0.95)', padding: '10px', borderRadius: '8px', border: '1px solid #fbbf24', display: 'flex', flexDirection: 'column', gap: '5px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)', zIndex: 1000 }}>
+            <div 
+              style={{ background: 'rgba(20, 20, 20, 0.95)', padding: '10px', borderRadius: '8px', border: '1px solid #fbbf24', display: 'flex', flexDirection: 'column', gap: '5px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)', zIndex: 1000 }}
+              onMouseDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+            >
               <div style={{ color: 'white', fontSize: '0.8rem', fontWeight: 'bold', marginBottom: '5px', textAlign: 'center' }}>
                 Checkpoint Pasukan
               </div>
@@ -1268,7 +1274,13 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
 
         {unitContextMenu && (
           <Marker longitude={unitContextMenu.lng} latitude={unitContextMenu.lat} anchor="bottom">
-            <div style={{ background: 'rgba(20, 20, 20, 0.95)', padding: '10px', borderRadius: '8px', border: '1px solid #ef4444', display: 'flex', flexDirection: 'column', gap: '5px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)', zIndex: 1000, marginBottom: '20px' }}>
+            <div 
+              style={{ background: 'rgba(20, 20, 20, 0.95)', padding: '10px', borderRadius: '8px', border: '1px solid #ef4444', display: 'flex', flexDirection: 'column', gap: '5px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)', zIndex: 1000, marginBottom: '20px' }}
+              onMouseDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+            >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '5px' }}>
                 <label style={{ color: 'white', fontSize: '0.7rem' }}>Jenis Senjata:</label>
                 <select 
