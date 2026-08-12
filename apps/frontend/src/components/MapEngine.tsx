@@ -237,7 +237,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
   // Remove the old stateRef approach completely
   useEffect(() => {
     // Connect to WebSocket Game Server dynamically based on current host
-    const backendUrl = `http://${window.location.hostname}:3000`;
+    const backendUrl = import.meta.env.VITE_BACKEND_URL || `http://${window.location.hostname}:3000`;
     const newSocket = io(backendUrl);
     setSocket(newSocket);
 
