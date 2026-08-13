@@ -447,7 +447,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
       });
 
       setDraftWaypoints([]);
-      setSelectedUnitId(null);
+      // setSelectedUnitId(null); // Biarkan tetap terpilih setelah save
       setDraftDepartureTime(null);
       setDraftArrivalTime(null);
       setDraftRouteName('');
@@ -476,7 +476,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
       });
 
       setDraftWaypoints([]);
-      setSelectedUnitId(null);
+      // setSelectedUnitId(null); // Biarkan tetap terpilih setelah save
       setDraftDepartureTime(null);
       setDraftArrivalTime(null);
       setDraftRouteName('');
@@ -970,6 +970,34 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                   JADWAL RUTE
                 </button>
                 
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!selectedUnitId || draftWaypoints.length === 0) return;
+                    if (isAppendingRoute) {
+                      executeMovementAppend();
+                    } else {
+                      executeMovement();
+                    }
+                  }}
+                  style={{ 
+                    background: (selectedUnitId && draftWaypoints.length > 0) ? '#10b981' : '#555', 
+                    color: (selectedUnitId && draftWaypoints.length > 0) ? 'white' : '#999', 
+                    border: 'none', 
+                    borderRadius: '4px', 
+                    padding: '2px 8px', 
+                    cursor: (selectedUnitId && draftWaypoints.length > 0) ? 'pointer' : 'not-allowed', 
+                    fontWeight: 'bold', 
+                    fontSize: '0.7rem', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    gap: '5px' 
+                  }}
+                  title="Simpan Rute Cepat"
+                >
+                  💾 QUICK SAVE RUTE
+                </button>
+
                 {selectedScenario && (
                   <button 
                     onClick={saveScenario}

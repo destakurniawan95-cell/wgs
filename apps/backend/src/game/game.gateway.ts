@@ -290,7 +290,12 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.server.emit('connectionsUpdated', this.connectedClients);
     client.emit('roomStatus', { isActive: activeRoom.isActive });
     client.emit('roomUsersUpdated', roomUsers);
-    // Do NOT send game state until they join the room
+    
+    // Send current game state so a refreshed client doesn't see an empty map
+    client.emit('syncState', Object.values(this.units));
+    client.emit('syncTime', this.simulationTime);
+    client.emit('phaseUpdated', this.gamePhase);
+    client.emit('timeControlUpdated', { state: this.simulationState, speed: this.simulationSpeed, autoEngage: this.autoEngage });
   }
 
   handleDisconnect(client: Socket) {

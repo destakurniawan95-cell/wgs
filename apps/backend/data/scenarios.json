@@ -1321,5 +1321,145 @@
     }
   },
   "sofia": {},
-  "gendhis": {}
+  "gendhis": {},
+  "TNI_Commander": {
+    "Skenario Operasi Papua": {
+      "units": {
+        "unit_ton1_1786542662225": {
+          "id": "unit_ton1_1786542662225",
+          "name": "Pleton 1 Kipan A",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "30 Orang",
+          "weapon": "RIFLE",
+          "lat": -4.015,
+          "lng": 137.64,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -4.005,
+              "lng": 137.655
+            },
+            {
+              "lat": -3.99,
+              "lng": 137.67
+            }
+          ],
+          "status": "WAITING",
+          "hp": 100,
+          "maxHp": 100,
+          "currentWaypointIndex": 0,
+          "originLat": -4.015,
+          "originLng": 137.64,
+          "routeName": "Poros Serangan Ton 1",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786542662225,
+          "arrivalTime": 1786553462225,
+          "calculatedSpeed": 3.6334222048998775e-9
+        },
+        "unit_ton2_1786542662225": {
+          "id": "unit_ton2_1786542662225",
+          "name": "Pleton 2 Kipan A",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "30 Orang",
+          "weapon": "RIFLE",
+          "lat": -4.015,
+          "lng": 137.64,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -4.005,
+              "lng": 137.655
+            },
+            {
+              "lat": -3.985,
+              "lng": 137.675
+            }
+          ],
+          "status": "WAITING",
+          "hp": 100,
+          "maxHp": 100,
+          "currentWaypointIndex": 0,
+          "originLat": -4.015,
+          "originLng": 137.64,
+          "routeName": "Poros Serangan Ton 2",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786542662225,
+          "arrivalTime": 1786553462225,
+          "calculatedSpeed": 4.288150706000118e-9
+        },
+        "unit_ton3_1786542662225": {
+          "id": "unit_ton3_1786542662225",
+          "name": "Pleton 3 Kipan A",
+          "force": "BLUE",
+          "echelon": "PLATOON",
+          "type": "INFANTRY",
+          "strength": "30 Orang",
+          "weapon": "RIFLE",
+          "lat": -4.015,
+          "lng": 137.64,
+          "owner": "GUEST",
+          "waypoints": [
+            {
+              "lat": -4.005,
+              "lng": 137.655
+            }
+          ],
+          "status": "WAITING",
+          "hp": 100,
+          "maxHp": 100,
+          "currentWaypointIndex": 0,
+          "originLat": -4.015,
+          "originLng": 137.64,
+          "routeName": "Pergerakan Ton 3 Cadangan",
+          "hideAtStart": false,
+          "hideAtEnd": false,
+          "routeQueue": [],
+          "departureTime": 1786542662225,
+          "arrivalTime": 1786546262225,
+          "calculatedSpeed": 5.0077101048144785e-9
+        },
+        "unit_kksb1_1786542662225": {
+          "id": "unit_kksb1_1786542662225",
+          "name": "Kelompok Separatis 1",
+          "force": "RED",
+          "echelon": "SQUAD",
+          "type": "INFANTRY",
+          "strength": "15 Orang",
+          "weapon": "RIFLE",
+          "lat": -3.99,
+          "lng": 137.67,
+          "owner": "GUEST",
+          "waypoints": [],
+          "status": "IDLE",
+          "hp": 100,
+          "maxHp": 100
+        },
+        "unit_kksb2_1786542662225": {
+          "id": "unit_kksb2_1786542662225",
+          "name": "Kelompok Separatis 2",
+          "force": "RED",
+          "echelon": "SQUAD",
+          "type": "INFANTRY",
+          "strength": "15 Orang",
+          "weapon": "RIFLE",
+          "lat": -3.985,
+          "lng": 137.675,
+          "owner": "GUEST",
+          "waypoints": [],
+          "status": "IDLE",
+          "hp": 100,
+          "maxHp": 100
+        }
+      },
+      "updatedAt": "2026-08-12T13:51:02.759Z"
+    }
+  }
 }
