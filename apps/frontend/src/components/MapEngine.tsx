@@ -182,7 +182,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
   const [draftHideAtStart, setDraftHideAtStart] = useState<boolean>(false);
   const [draftHideAtEnd, setDraftHideAtEnd] = useState<boolean>(false);
   const [checkpointMenu, setCheckpointMenu] = useState<{unitId: string, lat: number, lng: number} | null>(null);
-  const [unitContextMenu, setUnitContextMenu] = useState<{unitId: string, lat: number, lng: number} | null>(null);
+  const [unitContextMenu, setUnitContextMenu] = useState<{unitId: string, lat: number, lng: number, x: number, y: number} | null>(null);
   
   // UI States
   const [isEditingTime, setIsEditingTime] = useState<boolean>(false);
@@ -785,8 +785,8 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
         <NavigationControl position="bottom-left" />
 
         {simPortalTarget ? createPortal(
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', rowGap: '8px' }}>
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div 
                 style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', background: 'rgba(0,0,0,0.5)', padding: '5px 10px', borderRadius: '4px', border: '1px solid #444' }}
                 onClick={() => setShowRoomMenu(!showRoomMenu)}
@@ -798,7 +798,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
               </div>
               
               {showRoomMenu && (
-                <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '10px', background: '#222', padding: '20px', borderRadius: '8px', border: '1px solid #444', textAlign: 'center', minWidth: '300px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)', zIndex: 10000 }}>
+                <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: '10px', background: '#222', padding: '20px', borderRadius: '8px', border: '1px solid #444', textAlign: 'center', minWidth: '300px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)', zIndex: 10000 }}>
                   <h3 style={{ color: '#fff', margin: '0 0 15px 0', fontSize: '1.1rem' }}>
                     {userRole === 'WASDAL' ? 'BUAT / MASUK ROOM' : 'GABUNG ROOM'}
                   </h3>
@@ -918,10 +918,20 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
                       socket?.emit('setSimulationControl', { state: 'RESTART', speed: simulationSpeed });
                     }
                 }}
-                style={{ background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                title="Restart Rute"
+                style={{ 
+                  background: '#3b82f6', 
+                  color: '#fff', 
+                  border: 'none', 
+                  borderRadius: '20px', 
+                  padding: '4px 12px',
+                  display: 'flex', alignItems: 'center', gap: '5px',
+                  cursor: 'pointer',
+                  fontWeight: 'bold',
+                  boxShadow: '0 0 10px rgba(59, 130, 246, 0.5)'
+                }}
+                title="Restart Simulasi"
               >
-                <RotateCcw size={14} />
+                <RotateCcw size={14} /> RESTART
               </button>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '5px', background: '#333', padding: '4px 10px', borderRadius: '20px', border: '1px solid #555' }}>
@@ -1300,97 +1310,7 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
           </Marker>
         )}
 
-        {unitContextMenu && (
-          <Marker longitude={unitContextMenu.lng} latitude={unitContextMenu.lat} anchor="bottom">
-            <div 
-              style={{ background: 'rgba(20, 20, 20, 0.95)', padding: '10px', borderRadius: '8px', border: '1px solid #ef4444', display: 'flex', flexDirection: 'column', gap: '5px', boxShadow: '0 4px 15px rgba(0,0,0,0.5)', zIndex: 1000, marginBottom: '20px' }}
-              onMouseDown={(e) => e.stopPropagation()}
-              onTouchStart={(e) => e.stopPropagation()}
-              onClick={(e) => e.stopPropagation()}
-              onDoubleClick={(e) => e.stopPropagation()}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '5px' }}>
-                <label style={{ color: 'white', fontSize: '0.7rem' }}>Jenis Senjata:</label>
-                <select 
-                  defaultValue={units[unitContextMenu.unitId]?.weapon || 'NONE'}
-                  onChange={(e) => {
-                    const newWeapon = e.target.value;
-                    let newRange = 0;
-                    if (newWeapon === 'LIGHT') newRange = 300;
-                    else if (newWeapon === 'MEDIUM') newRange = 1000;
-                    else if (newWeapon === 'HEAVY') newRange = 2500;
-                    if (hasJoinedRoom) socket?.emit('updateUnitWeapon', { unitId: unitContextMenu.unitId, weapon: newWeapon, range: newRange });
-                    else {
-                      // Offline update
-                      setUnits(prev => ({
-                        ...prev,
-                        [unitContextMenu.unitId]: {
-                          ...prev[unitContextMenu.unitId],
-                          weapon: newWeapon,
-                          weaponRange: newRange
-                        }
-                      }));
-                    }
-                  }}
-                  style={{ padding: '4px', borderRadius: '4px', border: '1px solid #555', background: '#333', color: 'white', fontSize: '0.8rem', marginBottom: '5px' }}
-                >
-                  <option value="LIGHT">Senjata Ringan (300m)</option>
-                  <option value="MEDIUM">Senjata Sedang (1000m)</option>
-                  <option value="HEAVY">Senjata Berat (2500m)</option>
-                  <option value="NONE">Tanpa Senjata</option>
-                </select>
-
-                <label style={{ color: 'white', fontSize: '0.7rem' }}>Radius Senjata (m):</label>
-                <input 
-                  type="number" 
-                  key={`range-${units[unitContextMenu.unitId]?.weapon}-${units[unitContextMenu.unitId]?.weaponRange}`} // Force re-render when weapon/range changes from server
-                  defaultValue={units[unitContextMenu.unitId]?.weaponRange ?? (units[unitContextMenu.unitId]?.weapon === 'HEAVY' ? 2500 : units[unitContextMenu.unitId]?.weapon === 'MEDIUM' ? 1000 : units[unitContextMenu.unitId]?.weapon === 'LIGHT' ? 300 : 0)}
-                  onBlur={(e) => {
-                    const val = parseInt(e.target.value);
-                    if (!isNaN(val)) {
-                      if (hasJoinedRoom) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
-                      else {
-                        setUnits(prev => ({ ...prev, [unitContextMenu.unitId]: { ...prev[unitContextMenu.unitId], weaponRange: val } }));
-                      }
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      const val = parseInt(e.currentTarget.value);
-                      if (!isNaN(val)) {
-                        if (hasJoinedRoom) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
-                        else {
-                          setUnits(prev => ({ ...prev, [unitContextMenu.unitId]: { ...prev[unitContextMenu.unitId], weaponRange: val } }));
-                        }
-                      }
-                    }
-                  }}
-                  style={{ padding: '4px', borderRadius: '4px', border: '1px solid #555', background: '#333', color: 'white', width: '120px', fontSize: '0.8rem' }}
-                />
-              </div>
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (confirm('Apakah Anda yakin ingin menghapus pasukan ini dari peta?')) {
-                    if (hasJoinedRoom) socket?.emit('deleteUnit', { unitId: unitContextMenu.unitId });
-                    else {
-                      setUnits(prev => {
-                        const newU = { ...prev };
-                        delete newU[unitContextMenu.unitId];
-                        return newU;
-                      });
-                    }
-                    if (selectedUnitId === unitContextMenu.unitId) setSelectedUnitId(null);
-                  }
-                  setUnitContextMenu(null);
-                }}
-                style={{ background: '#ef4444', color: 'white', border: 'none', padding: '8px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.8rem', marginTop: '5px' }}
-              >
-                🗑️ Hapus Pasukan
-              </button>
-            </div>
-          </Marker>
-        )}
+        {/* unitContextMenu rendered via portal outside <Map> below */}
         
         {/* Draw Drawings */}
         {drawings.map((d, i) => {
@@ -1475,12 +1395,21 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
             style={{ filter: unit.status === 'DESTROYED' ? 'grayscale(100%) opacity(0.5)' : 'none' }}
           >
             <div 
+              onMouseDown={(e) => {
+                if (e.button === 2) {
+                  e.stopPropagation();
+                  e.nativeEvent.stopPropagation();
+                }
+              }}
               onContextMenu={(e) => {
                 e.preventDefault();
+                e.stopPropagation();
+                e.nativeEvent.stopPropagation();
                 const isOwner = unit.owner === username;
                 const isUnowned = !unit.owner;
                 if (userRole === 'WASDAL' || (userRole === `${unit.force}_FORCE` && (isOwner || isUnowned))) {
-                  setUnitContextMenu({ unitId: unit.id, lat: unit.lat, lng: unit.lng });
+                  setCheckpointMenu(null);
+                  setUnitContextMenu({ unitId: unit.id, lat: unit.lat, lng: unit.lng, x: e.clientX, y: e.clientY });
                 }
               }}
               style={{ 
@@ -1524,6 +1453,142 @@ export default function MapEngine({ userRole = 'WASDAL', username = 'GUEST' }: M
           </Marker>
         ))}
       </Map>
+
+      {/* Unit Context Menu Portal (outside <Map> so MapLibre never clips or swallows events) */}
+      {unitContextMenu && units[unitContextMenu.unitId] && typeof document !== 'undefined' ? createPortal(
+        (() => {
+          const menuWidth = 220;
+          const menuHeight = 220;
+          const left = Math.max(8, Math.min(unitContextMenu.x, window.innerWidth - menuWidth - 8));
+          const showAbove = unitContextMenu.y > menuHeight + 16;
+          const top = showAbove
+            ? unitContextMenu.y - 8
+            : Math.min(unitContextMenu.y + 8, Math.max(8, window.innerHeight - menuHeight - 8));
+          const targetUnit = units[unitContextMenu.unitId];
+
+          return (
+            <div
+              style={{
+                position: 'fixed',
+                top,
+                left,
+                background: 'rgba(20, 20, 20, 0.97)',
+                padding: '10px',
+                borderRadius: '8px',
+                border: '1px solid #ef4444',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.75)',
+                zIndex: 99999,
+                minWidth: `${menuWidth}px`,
+                transform: showAbove ? 'translateY(-100%)' : 'none',
+                animation: 'fadeInMenu 0.1s ease-out',
+                pointerEvents: 'auto'
+              }}
+              onMouseDown={(e) => { e.stopPropagation(); e.nativeEvent.stopPropagation(); }}
+              onTouchStart={(e) => { e.stopPropagation(); e.nativeEvent.stopPropagation(); }}
+              onClick={(e) => { e.stopPropagation(); e.nativeEvent.stopPropagation(); }}
+              onDoubleClick={(e) => { e.stopPropagation(); e.nativeEvent.stopPropagation(); }}
+              onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopPropagation(); }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #444', paddingBottom: '5px', marginBottom: '2px' }}>
+                <span style={{ color: '#fbbf24', fontSize: '0.78rem', fontWeight: 'bold', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '170px' }}>
+                  {targetUnit.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setUnitContextMenu(null)}
+                  style={{ background: 'transparent', color: '#aaa', border: 'none', padding: '0 4px', cursor: 'pointer', fontSize: '0.85rem', lineHeight: 1 }}
+                  title="Tutup"
+                >
+                  ✕
+                </button>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginBottom: '4px' }}>
+                <label style={{ color: 'white', fontSize: '0.7rem' }}>Jenis Senjata:</label>
+                <select 
+                  value={targetUnit.weapon || 'NONE'}
+                  onChange={(e) => {
+                    const newWeapon = e.target.value;
+                    let newRange = 0;
+                    if (newWeapon === 'LIGHT') newRange = 300;
+                    else if (newWeapon === 'MEDIUM') newRange = 1000;
+                    else if (newWeapon === 'HEAVY') newRange = 2500;
+                    if (hasJoinedRoom) socket?.emit('updateUnitWeapon', { unitId: unitContextMenu.unitId, weapon: newWeapon, range: newRange });
+                    else {
+                      setUnits(prev => ({
+                        ...prev,
+                        [unitContextMenu.unitId]: {
+                          ...prev[unitContextMenu.unitId],
+                          weapon: newWeapon as any,
+                          weaponRange: newRange
+                        }
+                      }));
+                    }
+                  }}
+                  style={{ padding: '4px', borderRadius: '4px', border: '1px solid #555', background: '#333', color: 'white', fontSize: '0.8rem', marginBottom: '5px' }}
+                >
+                  <option value="LIGHT">Senjata Ringan (300m)</option>
+                  <option value="MEDIUM">Senjata Sedang (1000m)</option>
+                  <option value="HEAVY">Senjata Berat (2500m)</option>
+                  <option value="NONE">Tanpa Senjata</option>
+                </select>
+
+                <label style={{ color: 'white', fontSize: '0.7rem' }}>Radius Senjata (m):</label>
+                <input 
+                  type="number" 
+                  key={`range-${targetUnit.weapon}-${targetUnit.weaponRange}`}
+                  defaultValue={targetUnit.weaponRange ?? ((targetUnit.weapon as any) === 'HEAVY' ? 2500 : (targetUnit.weapon as any) === 'MEDIUM' ? 1000 : (targetUnit.weapon as any) === 'LIGHT' ? 300 : 0)}
+                  onBlur={(e) => {
+                    const val = parseInt(e.target.value);
+                    if (!isNaN(val)) {
+                      if (hasJoinedRoom) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
+                      else {
+                        setUnits(prev => ({ ...prev, [unitContextMenu.unitId]: { ...prev[unitContextMenu.unitId], weaponRange: val } }));
+                      }
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const val = parseInt(e.currentTarget.value);
+                      if (!isNaN(val)) {
+                        if (hasJoinedRoom) socket?.emit('updateUnitRange', { unitId: unitContextMenu.unitId, range: val });
+                        else {
+                          setUnits(prev => ({ ...prev, [unitContextMenu.unitId]: { ...prev[unitContextMenu.unitId], weaponRange: val } }));
+                        }
+                      }
+                    }
+                  }}
+                  style={{ padding: '4px', borderRadius: '4px', border: '1px solid #555', background: '#333', color: 'white', width: '100%', fontSize: '0.8rem' }}
+                />
+              </div>
+              <button 
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (confirm('Apakah Anda yakin ingin menghapus pasukan ini dari peta?')) {
+                    if (hasJoinedRoom) socket?.emit('deleteUnit', { unitId: unitContextMenu.unitId });
+                    else {
+                      setUnits(prev => {
+                        const newU = { ...prev };
+                        delete newU[unitContextMenu.unitId];
+                        return newU;
+                      });
+                    }
+                    if (selectedUnitId === unitContextMenu.unitId) setSelectedUnitId(null);
+                  }
+                  setUnitContextMenu(null);
+                }}
+                style={{ background: '#ef4444', color: 'white', border: 'none', padding: '8px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.8rem', marginTop: '4px', width: '100%' }}
+              >
+                🗑️ Hapus Pasukan
+              </button>
+            </div>
+          );
+        })(),
+        document.body
+      ) : null}
       
       {/* HUD Overlay / Left Panel Portal */}
       {leftPortalTarget ? createPortal(
